@@ -1,0 +1,53 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* Starter theme components. Every value comes from tokens.css. */
+body{background:var(--page);color:var(--ink-body);font-family:var(--font);font-size:15px;line-height:22px;margin:0}
+.hc-stack{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4)}
+.hc-row-wrap{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+
+/* Top bar */
+.hc-bar{background:var(--surface);color:var(--ink);border-bottom:var(--rule-hair) solid var(--line);display:flex;align-items:stretch;gap:0;padding:0 var(--space-4)}
+.hc-bar__title{font-weight:600;font-size:12px;color:var(--ink);opacity:.75;padding:var(--space-3) var(--space-4) var(--space-3) 0;align-self:center;white-space:nowrap}
+.hc-tabs{display:flex;flex:1}
+.hc-tab{flex:1;text-align:center;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;padding:14px 0 10px;border-bottom:var(--rule-active) solid transparent}
+.hc-tab[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-strong)}
+.hc-tab:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+
+/* Buttons */
+.hc-btn{font-weight:600;font-size:14px;min-height:44px;padding:0 var(--space-4);border-radius:var(--radius-control);border:var(--rule-hair) solid var(--solid);background:var(--solid);color:var(--on-solid);cursor:pointer}
+.hc-btn--accent{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent)}
+.hc-btn--outline{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.hc-btn[disabled]{opacity:.4;cursor:default}
+.hc-btn:focus-visible,.hc-chip:focus-visible,.hc-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Chips: feedback taps */
+.hc-chip{font-size:15px;font-variant-numeric:tabular-nums;min-width:44px;min-height:44px;padding:0 var(--space-3);border-radius:var(--radius-control);border:var(--rule-hair) solid var(--line-strong);background:var(--surface-sunk);color:var(--ink);cursor:pointer}
+.hc-chip[aria-pressed="true"]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--on-accent);font-weight:600}
+
+/* Tags */
+.hc-tag{display:inline-block;font-size:12px;line-height:16px;padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--solid);color:var(--on-solid)}
+.hc-tag--outline{background:transparent;color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.hc-tag--caution{background:var(--caution);color:var(--on-caution)}
+.hc-tag--accent{background:var(--accent-strong);color:var(--on-accent)}
+
+/* Card and date block */
+.hc-card{background:var(--surface);border:var(--rule-hair) solid var(--line);border-radius:var(--radius-card);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-5)}
+.hc-kicker{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.hc-date{font-weight:600;font-size:24px;line-height:30px;color:var(--ink);margin:var(--space-1) 0 0}
+.hc-badge{font-weight:600;font-size:20px;line-height:26px;color:var(--ink)}
+
+/* Sections and spec rows */
+.hc-sec__head{font-weight:600;font-size:14px;line-height:18px;color:var(--ink);margin:0 0 var(--space-1)}
+.hc-sec__why{font-size:13px;line-height:18px;color:var(--ink-muted);margin:0 0 var(--space-2)}
+.hc-spec{display:flex;flex-direction:column;gap:2px;padding:var(--space-3) 0;border-top:var(--rule-hair) solid var(--line)}
+.hc-spec__name{font-weight:600;color:var(--ink)}
+.hc-spec__rx{font-variant-numeric:tabular-nums;color:var(--ink-muted)}
+.hc-spec__pct{color:var(--accent-strong);font-weight:600}
+
+/* Banner */
+.hc-banner{background:var(--caution);color:var(--on-caution);font-size:13px;line-height:18px;padding:var(--space-2) var(--space-3);border-radius:var(--radius-control)}
+.hc-banner b{margin-right:var(--space-1)}
+
+/* Inputs */
+.hc-input{font:inherit;color:var(--ink);background:var(--surface);border:var(--rule-hair) solid var(--line-strong);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);min-height:44px;box-sizing:border-box;width:100%}
+.hc-status--go{color:var(--go);font-size:13px}

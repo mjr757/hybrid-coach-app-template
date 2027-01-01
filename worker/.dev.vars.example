@@ -1,0 +1,14 @@
+# Copy to .dev.vars for local runs (`npx wrangler dev`). Never commit .dev.vars.
+# In production each one is set with `npx wrangler secret put <NAME>` (see ../SETUP.md, "Secrets").
+SUPABASE_SECRET_KEY=
+ALERT_TO=
+APPROVE_LINK_SECRET=
+OURA_CLIENT_SECRET=
+GARMIN_API_KEY=
+HEVY_API_KEY=
+HEVY_WEBHOOK_TOKEN=
+CF_ACCESS_API_TOKEN=
+# Optional:
+# ACCESS_ALLOWED_EMAIL=
+# SUPABASE_DASH_JWT=
+# ADMIN_TOKEN=

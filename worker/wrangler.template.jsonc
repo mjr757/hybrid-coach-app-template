@@ -1,0 +1,54 @@
+{
+  // Template: `node ../configure.mjs` turns this into wrangler.jsonc from coach.config.json. Edit the config, not wrangler.jsonc.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "__WORKER_NAME__",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-16",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Serve only on the custom domain; the workers.dev address and preview URLs are off.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "__DOMAIN__", "custom_domain": true }],
+
+  "durable_objects": {
+    "bindings": [{ "name": "COACH", "class_name": "AgentCoach" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentCoach"] }],
+
+  "observability": { "enabled": true },
+
+  // Pages bundled as text, fonts and home-screen icons as binary.
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.woff2"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.png"], "fallthrough": true }
+  ],
+
+  // The cycle's cards (coach/workout_cards/cards.json), key "cards". Create once with
+  // npx wrangler kv namespace create PLAN   and put its id in coach.config.json.
+  // Refresh after every card rebuild: npx wrangler kv key put cards --path ../coach/workout_cards/cards.json --binding PLAN --remote
+  "kv_namespaces": [{ "binding": "PLAN", "id": "__KV_NAMESPACE_ID__" }],
+
+  // Weekly backup of the database-only tables (src/security.ts). Private bucket; create it once with
+  // npx wrangler r2 bucket create __R2_BUCKET__
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "__R2_BUCKET__" }],
+
+  // Outbound email through Email Routing: delivers only to verified destination addresses.
+  "send_email": [{ "name": "EMAIL" }],
+
+  // Non-secret settings. Secrets are set with `npx wrangler secret put <NAME>` (see SETUP.md).
+  "vars": {
+    "APP_NAME": "__APP_NAME__",
+    "PUBLIC_BASE_URL": "https://__DOMAIN__",
+    "TIMEZONE": "__TIMEZONE__",
+    "SUPABASE_URL": "__SUPABASE_URL__",
+    // Public identifier (not a secret): the anon role it maps to has no access to anything. The Hub sends it
+    // with SUPABASE_DASH_JWT, which sets the read-only coach_dash role.
+    "SUPABASE_PUBLISHABLE_KEY": "__SUPABASE_PUBLISHABLE_KEY__",
+    "OURA_CLIENT_ID": "__OURA_CLIENT_ID__",
+    "COACH_FROM": "__COACH_EMAIL__",
+    // Cloudflare account that holds the Access applications (Sunday sign-out, sign-in log).
+    "CF_ACCOUNT_ID": "__CLOUDFLARE_ACCOUNT_ID__"
+  }
+}

@@ -1,0 +1,881 @@
+<title>Hybrid Coach System Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Starter theme: values from design_system/tokens.json. Top bar with tabs, then one narrow phone column of cards. */
+:root{
+  --bar:#ffffff; --on-bar:#111827; --solid:#1f2937; --on-solid:#ffffff; --accent:#2563eb; --accent-strong:#1d4ed8; --on-accent:#ffffff; --soft:#eaf1ff;
+  --page:#f6f7f9; --surface:#ffffff; --surface-sunk:#eceff3; --line:#dfe3e8; --line-strong:#7d8794;
+  --ink:#111827; --ink-body:#374151; --ink-muted:#5b6472; --caution:#fdf0c8; --on-caution:#5c4300; --go:#1a7f45; --danger:#b42318; --on-danger:#ffffff;
+  --focus:var(--accent-strong); --radius:12px; --radius-s:8px;
+  --font:Inter,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
+  --gutter-l:max(16px,env(safe-area-inset-left,0px)); --gutter-r:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bar:#181d24; --on-bar:#f3f5f8; --solid:#dfe3e8; --on-solid:#111827; --accent:#5b8def; --accent-strong:#8fb4ff; --on-accent:#0f1318; --soft:#1e2c47;
+  --page:#0f1318; --surface:#181d24; --surface-sunk:#232a33; --line:#374151; --line-strong:#6f7b8a;
+  --ink:#f3f5f8; --ink-body:#d5dae1; --ink-muted:#9aa5b3; --go:#5fcf8a; --danger:#ff9a8f; --on-danger:#0f1318; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bar:#181d24; --on-bar:#f3f5f8; --solid:#dfe3e8; --on-solid:#111827; --accent:#5b8def; --accent-strong:#8fb4ff; --on-accent:#0f1318; --soft:#1e2c47;
+  --page:#0f1318; --surface:#181d24; --surface-sunk:#232a33; --line:#374151; --line-strong:#6f7b8a;
+  --ink:#f3f5f8; --ink-body:#d5dae1; --ink-muted:#9aa5b3; --go:#5fcf8a; --danger:#ff9a8f; --on-danger:#0f1318; color-scheme:dark}
+body{background:var(--page);color:var(--ink-body);font-size:15px;line-height:1.47}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+h1,h2,h3{margin:0;text-wrap:balance}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);color:var(--on-bar)}
+.bar-in{max-width:1180px;margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r);display:flex;align-items:stretch;gap:16px}
+.bar h1{font-weight:400;font-size:18px;line-height:1;align-self:center;white-space:nowrap}
+.tabs{display:flex;margin-left:auto;gap:4px}
+.tabs a{font-weight:600;font-size:14px;color:var(--on-bar);text-decoration:none;padding:15px 12px 11px;border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{border-bottom-color:var(--accent)}
+.tabs a:focus-visible{outline:2px solid var(--on-bar);outline-offset:-4px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:20px 48px}
+.view{display:flex;flex-direction:column;gap:20px}
+.kicker{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.headline{font-weight:600;font-size:30px;line-height:32px;color:var(--ink)}
+.lead{margin:0;max-width:65ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sq{width:10px;height:10px;display:inline-block}
+.sq.live{background:var(--go)}
+.sq.partly{background:var(--caution);box-shadow:inset 0 0 0 1px var(--ink)}
+.sq.planned{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.frame{background:var(--surface);border:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.frame svg{display:block;width:100%;min-width:760px;height:auto}
+.hint{font-size:13px;color:var(--ink-muted);margin:-8px 0 0}
+/* SVG styled through the tokens so both themes work */
+.map .bg{fill:var(--surface)}
+.map .box{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map .core{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.map .hub{fill:var(--surface-sunk);stroke:var(--ink);stroke-width:1.5}
+.map .hubt{font-weight:600;font-size:20px;fill:var(--ink)}
+.map .h1{font-weight:600;font-size:28px;fill:var(--ink)}
+.map .sub{font-size:14px;fill:var(--ink-muted)}
+.map .kicker{font-size:12px;fill:var(--ink-muted)}
+.map .title{font-weight:600;font-size:17px;fill:var(--ink)}
+.map .detail{font-size:12.5px;fill:var(--ink-body)}
+.map .timing{font-weight:600;font-size:11.5px;fill:var(--accent-strong)}
+.map .lbl{font-size:12px;fill:var(--ink-muted)}
+.map .arrow{fill:none;stroke:var(--ink-muted);stroke-width:2}
+.map .dash{stroke-dasharray:6 5}
+.map .ah{fill:var(--ink-muted)}
+.map .rule{fill:var(--accent)}
+.map .st-live{fill:var(--go)}
+.map .st-partly{fill:var(--caution);stroke:var(--ink);stroke-width:1}
+.map .st-planned{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:3 2}
+.map .node{cursor:pointer}
+.map .node:hover .box,.map .node:hover .core,.map .node:focus-visible .box,.map .node:focus-visible .core{stroke:var(--accent-strong);stroke-width:3}
+.map .node:focus{outline:none}
+/* System list (phone-friendly way in) */
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.layer{background:var(--surface);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;min-width:0}
+.layer h3{font-size:14px;line-height:18px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.sys{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;min-height:24px}
+.sys small{display:block;color:var(--ink-muted);font-size:13px;font-weight:400}
+.sys .chev{color:var(--accent-strong);font-weight:600;}
+.sys:focus-visible,.back:focus-visible,.chip:focus-visible,.pager a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* Detail view */
+.back{align-self:flex-start;font-weight:600;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.card{background:var(--surface);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:20px;max-width:760px;min-width:0}
+.title{font-weight:600;font-size:30px;line-height:32px;color:var(--ink);margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;line-height:16px;padding:4px 8px;background:var(--solid);color:var(--on-solid)}
+.pill.live{background:transparent;color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.pill.partly{background:var(--caution);color:var(--on-caution)}
+.pill.planned{background:transparent;color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.sec{display:flex;flex-direction:column}
+.sec h3{font-size:14px;line-height:18px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.sec ul{list-style:none;margin:0;padding:0}
+.sec li{padding:9px 0;border-top:1px solid var(--line);color:var(--ink-body)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:0 12px;border:1px solid var(--line-strong);background:var(--surface-sunk);color:var(--ink);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.pager{display:flex;justify-content:space-between;gap:8px;max-width:760px}
+.pager a{font-weight:600;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);min-height:44px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none}
+/* Timeline */
+.tl{display:flex;flex-direction:column;gap:16px;max-width:820px}
+.tl section{background:var(--surface);border:1px solid var(--line);padding:16px;min-width:0}
+.tl h2{font-weight:600;font-size:20px;line-height:24px;color:var(--ink);margin-bottom:4px}
+.tl .swhy{font-size:13px;line-height:18px;color:var(--ink-muted);margin:0 0 6px}
+.ev{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.ev .t{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ev .w{min-width:0}
+.ev .who{display:block;font-size:13px;color:var(--ink-muted);margin-top:2px}
+.st{font-size:11px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.st.live{color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.st.partly{background:var(--caution);color:var(--on-caution)}
+.st.planned{color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--line-strong)}
+@media (max-width:520px){.ev{grid-template-columns:1fr}.headline,.title{font-size:26px;line-height:28px}}
+@media (prefers-reduced-motion:no-preference){.chip,.sys,.tabs a{transition:background .12s,border-color .12s}}
+/* Starter look: plain cards, one font, one accent. Replace it with the athlete's own design (interview Topic 9). */
+body,button,input,select,textarea{font-family:var(--font)}
+.card,.injd,.layer,.frame,.tl section{border-radius:var(--radius)}
+.injd{overflow:hidden}.injd>.card{border-radius:0}
+.bar{border-bottom:1px solid var(--line)}
+.bar h1{font-weight:600;font-size:16px}
+.tabs a[aria-current="page"]{color:var(--accent-strong)}
+.pill,.st,.ev,.tag{border-radius:999px}
+.title{font-size:24px;line-height:30px}
+.seg{gap:6px}.seg button+button{margin-left:0}
+.seg button,.chip,.nav button,.ghost,.save,.lk,.back,.pager a,input,textarea,select,.note,.read,.rx,.exe,.tod,.flags,.alert,.picklist,.stats{border-radius:var(--radius-s)}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--accent-strong);color:var(--on-accent);border-color:var(--accent-strong)}
+</style>
+
+<header class="bar"><div class="bar-in">
+  <h1>System map</h1>
+  <nav class="tabs" aria-label="Views">
+    <a href="#map" id="t-map">Map</a><a href="#timeline" id="t-timeline">Timeline</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <main id="v-map" class="view">
+    <div>
+      <div class="kicker">Template · replace with the athlete's systems</div>
+      <h2 class="headline">How it connects</h2>
+    </div>
+    <p class="lead">Template: data comes in from the athlete's devices and apps, lands in one database, and the coaching brain turns it into next week's plan. Tap any box for details.</p>
+    <div class="legend"><span><i class="sq live"></i>Live</span><span><i class="sq partly"></i>Partly live</span><span><i class="sq planned"></i>Planned</span><span>Solid arrow: automatic</span><span>Dashed: through your Supabase connector</span></div>
+    <div class="frame"><svg class="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1110" role="img" aria-labelledby="pg-title pg-desc" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="pg-title">Hybrid Coach system map</title>
+<desc id="pg-desc">How data moves between the athlete's devices and apps, an always-on worker, a database, the coaching brain, and the outputs the athlete sees. Template: replace the labels with the athlete's own systems.</desc>
+
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="1200" height="1110"/>
+
+<text class="h1" x="50" y="56">Hybrid Coach · How it connects</text>
+<text class="sub" x="50" y="96">Data flows top to bottom. Times are local. Template: replace every label.</text>
+
+<!-- Row A: devices and apps (data in) -->
+<text class="kicker" x="50" y="130">Your devices and apps · Data in</text>
+<g class="node" id="n-oura" data-id="oura">
+<rect class="box" rx="10" x="50" y="142" width="255" height="124"/>
+<rect class="st-planned" x="64" y="161" width="10" height="10"/>
+<text class="title" x="82" y="172">Wearable ring</text>
+<text class="detail" x="64" y="198">Sleep, readiness, HRV, resting HR,</text>
+<text class="detail" x="64" y="217">temperature, stress, heart rate</text>
+<text class="timing" x="64" y="250">Pull · Morning until data is in</text>
+</g>
+<g class="node" id="n-garmin" data-id="garmin">
+<rect class="box" rx="10" x="331" y="142" width="255" height="124"/>
+<rect class="st-planned" x="345" y="161" width="10" height="10"/>
+<text class="title" x="363" y="172">Watch · Runs</text>
+<text class="detail" x="345" y="198">Runs and cardio: pace, HR, laps,</text>
+<text class="detail" x="345" y="217">plus second-by-second files</text>
+<text class="timing" x="345" y="250">Pull · Morning · Afternoon · Nightly</text>
+</g>
+<g class="node" id="n-hevylog" data-id="hevylog">
+<rect class="box" rx="10" x="612" y="142" width="255" height="124"/>
+<rect class="st-planned" x="626" y="161" width="10" height="10"/>
+<text class="title" x="644" y="172">Lifting app · Log</text>
+<text class="detail" x="626" y="198">Every set: weight, reps, RPE,</text>
+<text class="detail" x="626" y="217">set type, workout notes</text>
+<text class="timing" x="626" y="250">Webhook on save · Daily catch-up</text>
+</g>
+<g class="node" id="n-feedback" data-id="feedback">
+<rect class="box" rx="10" x="893" y="142" width="255" height="124"/>
+<rect class="st-planned" x="907" y="161" width="10" height="10"/>
+<text class="title" x="925" y="172">Feedback + check-ins</text>
+<text class="detail" x="907" y="198">Card grades, energy, body flags;</text>
+<text class="detail" x="907" y="217">morning injury check-ins, reports</text>
+<text class="timing" x="907" y="250">To the database when you tap save</text>
+</g>
+
+<path class="arrow" d="M177.5 266 V316" marker-end="url(#ah)"/>
+<text class="lbl" x="186" y="296">OAuth sign-in</text>
+<path class="arrow" d="M458.5 266 V316" marker-end="url(#ah)"/>
+<text class="lbl" x="467" y="296">API key</text>
+<path class="arrow" d="M739.5 266 V316" marker-end="url(#ah)"/>
+<text class="lbl" x="748" y="296">webhook + API key</text>
+<path class="arrow dash" d="M1148 204 H1174 V544 H1152" marker-end="url(#ah)"/>
+
+<!-- Row B: worker -->
+<g class="node" id="n-agent" data-id="agent">
+<rect class="core" rx="10" x="50" y="318" width="1098" height="112"/>
+<rect class="st-planned" x="66" y="339" width="10" height="10"/>
+<text class="title" x="84" y="350">Worker · Always on</text>
+<text class="detail" x="66" y="378">Always-on worker on your own domain. A clock every 30 minutes decides what is due in local time.</text>
+<text class="detail" x="66" y="400">Pulls every source · webhooks · job queue · pushes routines · plan email and replies · the app · single-user sign-in · weekly backup.</text>
+</g>
+
+<path class="arrow" d="M600 432 V486" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="lbl" x="612" y="464">writes every pull · reads plans and jobs</text>
+
+<!-- Row C: Supabase -->
+<g class="node" id="n-supabase" data-id="supabase">
+<rect class="core" rx="10" x="50" y="488" width="1098" height="112"/>
+<rect class="st-planned" x="66" y="509" width="10" height="10"/>
+<text class="title" x="84" y="520">Database</text>
+<text class="detail" x="66" y="548">Wearable history · runs and per-second files · workouts and every set · feedback · injury check-ins.</text>
+<text class="detail" x="66" y="570">Plans · recovery analytics · insights log · exercise map · routines · sync log · jobs. No public access.</text>
+</g>
+
+<path class="arrow" d="M599 602 V662" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="lbl" x="611" y="636">reads your week, writes next week</text>
+<path class="arrow" d="M975 602 V662" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="lbl" x="987" y="636">reads data · queues jobs</text>
+
+<!-- Row D: coaching brain -->
+<text class="kicker" x="50" y="636">Coaching brain</text>
+<g class="node" id="n-github" data-id="github">
+<rect class="box" rx="10" x="50" y="664" width="346" height="124"/>
+<rect class="st-planned" x="64" y="683" width="10" height="10"/>
+<text class="title" x="82" y="694">Private repositories</text>
+<text class="detail" x="64" y="720">Plan repo: rules, profile, plan, cards</text>
+<text class="detail" x="64" y="739">Code repo: the worker</text>
+<text class="timing" x="64" y="772">Edited by Claude · Read saturdays</text>
+</g>
+<path class="arrow" d="M396 726 H424" marker-end="url(#ah)"/>
+<g class="node" id="n-routine" data-id="routine">
+<rect class="box" rx="10" x="426" y="664" width="346" height="124"/>
+<rect class="st-planned" x="440" y="683" width="10" height="10"/>
+<text class="title" x="458" y="694">Weekly review</text>
+<text class="detail" x="440" y="720">Claude in the cloud reviews your week,</text>
+<text class="detail" x="440" y="739">recovery trends and next week's plan</text>
+<text class="timing" x="440" y="772">Scheduled · Day before plan day</text>
+</g>
+<g class="node" id="n-sessions" data-id="sessions">
+<rect class="box" rx="10" x="802" y="664" width="346" height="124"/>
+<rect class="st-planned" x="816" y="683" width="10" height="10"/>
+<text class="title" x="834" y="694">Claude sessions</text>
+<text class="detail" x="816" y="720">Your coach in chat: reads your data, edits</text>
+<text class="detail" x="816" y="739">the plan, rebuilds cards, queues app pushes</text>
+<text class="timing" x="816" y="772">Anytime</text>
+</g>
+
+<!-- Push paths -->
+<path class="arrow" d="M50 374 H30 V858 H725 V900" marker-end="url(#ah)"/>
+<path class="arrow" d="M165 858 V900" marker-end="url(#ah)"/>
+<path class="arrow" d="M415 858 V900" marker-end="url(#ah)"/>
+<text class="lbl" x="440" y="850">Worker pushes and serves</text>
+<path class="arrow" d="M860 788 V900" marker-end="url(#ah)"/>
+<path class="arrow" d="M1035 788 V900" marker-start="url(#ah)" marker-end="url(#ah)"/>
+<text class="kicker" x="50" y="826">What you see · Plans out</text>
+<g class="node" id="n-routines" data-id="routines">
+<rect class="box" rx="10" x="50.0" y="902" width="230.0" height="124"/>
+<rect class="st-planned" x="64.0" y="921" width="10" height="10"/>
+<text class="title" x="82.0" y="932">Lifting app · Routines</text>
+<text class="detail" x="64.0" y="958">Week folder, home and gym,</text>
+<text class="detail" x="64.0" y="977">warm-ups, loads, full notes</text>
+<text class="timing" x="64.0" y="1010">Push · Approve · Set time</text>
+</g>
+<g class="node" id="n-email" data-id="email">
+<rect class="box" rx="10" x="300.0" y="902" width="230.0" height="124"/>
+<rect class="st-planned" x="314.0" y="921" width="10" height="10"/>
+<text class="title" x="332.0" y="932">Plan email</text>
+<text class="detail" x="314.0" y="958">Scoreboard, plan, rehab;</text>
+<text class="detail" x="314.0" y="977">Approve, change, Hub link</text>
+<text class="timing" x="314.0" y="1010">Plan day · Eve before</text>
+</g>
+<g class="node" id="n-dash" data-id="dash">
+<rect class="core" rx="10" x="550.0" y="902" width="350.0" height="124"/>
+<rect class="st-planned" x="564.0" y="921" width="10" height="10"/>
+<text class="title" x="582.0" y="932">Hub · Your app</text>
+<text class="detail" x="564.0" y="958">Plan (cards + feedback) · Rehab ·</text>
+<text class="detail" x="564.0" y="977">Dashboards · Insights · Explore · Logs</text>
+<text class="timing" x="564.0" y="1010">Your domain · Single-user sign-in</text>
+</g>
+<g class="node" id="n-chat" data-id="chat">
+<rect class="box" rx="10" x="920.0" y="902" width="230.0" height="124"/>
+<rect class="st-planned" x="934.0" y="921" width="10" height="10"/>
+<text class="title" x="952.0" y="932">Chat with Claude</text>
+<text class="detail" x="934.0" y="958">Travel, pain, missed days,</text>
+<text class="detail" x="934.0" y="977">questions, approvals</text>
+<text class="timing" x="934.0" y="1010">Any day</text>
+</g>
+<!-- Legend -->
+<rect class="st-live" x="50" y="1060" width="10" height="10"/>
+<text class="lbl" x="66" y="1070">Live</text>
+<rect class="st-partly" x="112" y="1060" width="10" height="10"/>
+<text class="lbl" x="128" y="1070">Partly live</text>
+<rect class="st-planned" x="212" y="1060" width="10" height="10"/>
+<text class="lbl" x="228" y="1070">Planned</text>
+<path class="arrow" d="M300 1065 H336" marker-end="url(#ah)"/>
+<text class="lbl" x="344" y="1070">automatic</text>
+<path class="arrow dash" d="M420 1065 H456" marker-end="url(#ah)"/>
+<text class="lbl" x="464" y="1070">through your Supabase connector</text>
+</svg>
+</div>
+    <p class="hint">On a phone, slide the map sideways, or use the list below.</p>
+    <div class="layers" id="layers"></div>
+  </main>
+  <main id="v-node" class="view" hidden></main>
+  <main id="v-timeline" class="view" hidden></main>
+</div>
+
+<script>
+(function(){
+var S={live:"Live",partly:"Partly live",planned:"Planned"};
+var LAYERS=[["in","Data in"],["cloud","Runs in the cloud"],["brain","Coaching brain"],["out","Plans out"]];
+var N={
+ "oura": {
+  "layer": "in",
+  "t": "Wearable ring",
+  "st": "planned",
+  "dir": "Pull",
+  "sub": "Recovery data",
+  "sum": "The athlete's recovery picture, pulled from the maker's servers.",
+  "when": [
+   "Each morning, every 30 minutes until last night's sleep and readiness are in",
+   "A few refreshes later in the day",
+   "History backfilled once"
+  ],
+  "data": [
+   "Sleep, readiness, HRV, resting heart rate, temperature",
+   "Activity, stress, heart rate"
+  ],
+  "how": [
+   "OAuth app approved by the athlete once",
+   "Client secret in the worker's secret store"
+  ],
+  "land": [
+   "One database row per record, full data kept"
+  ],
+  "lim": [
+   "Needs an active membership if the maker requires one"
+  ],
+  "rel": [
+   "agent",
+   "supabase"
+  ]
+ },
+ "garmin": {
+  "layer": "in",
+  "t": "Watch · runs",
+  "st": "planned",
+  "dir": "Pull",
+  "sub": "Runs and cardio",
+  "sum": "Runs and cardio straight from the watch maker.",
+  "when": [
+   "Late afternoon pull of the last few days",
+   "Nightly sweep of the last week"
+  ],
+  "data": [
+   "Activity summaries",
+   "Second-by-second heart rate, speed, cadence, altitude from activity files",
+   "No GPS routes stored"
+  ],
+  "how": [
+   "Personal API key in the secret store"
+  ],
+  "land": [
+   "Activities table and per-second samples"
+  ],
+  "lim": [
+   "Record the key's expiry date"
+  ],
+  "rel": [
+   "agent",
+   "supabase"
+  ]
+ },
+ "hevylog": {
+  "layer": "in",
+  "t": "Lifting app · log",
+  "st": "planned",
+  "dir": "Pull",
+  "sub": "What was lifted",
+  "sum": "What the athlete actually did. Logged weights are fact.",
+  "when": [
+   "Seconds after a workout is saved (webhook)",
+   "Daily catch-up for edits and anything missed"
+  ],
+  "data": [
+   "Every set: exercise, set type, weight, reps, RPE"
+  ],
+  "how": [
+   "API key (often a premium tier)",
+   "Webhook with its own random token"
+  ],
+  "land": [
+   "Workouts and sets tables"
+  ],
+  "lim": [
+   "Unilateral reps are per side"
+  ],
+  "rel": [
+   "agent",
+   "supabase",
+   "routines"
+  ]
+ },
+ "feedback": {
+  "layer": "in",
+  "t": "Feedback and check-ins",
+  "st": "planned",
+  "dir": "Push to database",
+  "sub": "Notes per session and per check-in",
+  "sum": "The feedback form on each workout card and the injury check-in, both in the app.",
+  "when": [
+   "When the athlete taps Save"
+  ],
+  "data": [
+   "Session RPE, energy before and after, body flags, meal timing, location, start time, notes"
+  ],
+  "how": [
+   "Saved in the page's own storage, then sent through the database connector to a database function"
+  ],
+  "land": [
+   "Feedback table, one row per card date"
+  ],
+  "lim": [
+   "Claude copies entries a phone view couldn't send"
+  ],
+  "rel": [
+   "dash",
+   "supabase",
+   "routine"
+  ]
+ },
+ "agent": {
+  "layer": "cloud",
+  "t": "Worker",
+  "st": "planned",
+  "dir": "Pull and push",
+  "sub": "Always on",
+  "sum": "The always-on worker that moves the data. No AI inside.",
+  "when": [
+   "A clock every 30 minutes works out what is due in local time",
+   "Webhooks and sign-ins handled on arrival",
+   "Job queue checked every run"
+  ],
+  "data": [
+   "Moves every source into the database",
+   "Sends the plan email and change emails, reads replies",
+   "Pushes routines to the lifting app"
+  ],
+  "how": [
+   "Runs on the athlete's own domain",
+   "Public pages: home, privacy, terms; the signed plan page",
+   "All keys in its secret store"
+  ],
+  "land": [
+   "Writes to the database",
+   "Keeps sign-in tokens and progress in its own storage"
+  ],
+  "lim": [
+   "Free tiers limit CPU per run: import in small steps"
+  ],
+  "rel": [
+   "oura",
+   "garmin",
+   "hevylog",
+   "supabase",
+   "routines",
+   "email"
+  ]
+ },
+ "supabase": {
+  "layer": "cloud",
+  "t": "Database",
+  "st": "planned",
+  "dir": "Store",
+  "sub": "Single source of history",
+  "sum": "Everything lands here and everything reads from here.",
+  "when": [
+   "Always on"
+  ],
+  "data": [
+   "Every pulled record, sets, feedback, weekly plans, exercise map, pushed routines, sync log, job queue"
+  ],
+  "how": [
+   "Worker uses a secret server key; Claude uses the connector",
+   "Row-level security, no public access"
+  ],
+  "land": [
+   "Hosted Postgres"
+  ],
+  "lim": [
+   "Free projects may pause when idle; daily writes keep it awake"
+  ],
+  "rel": [
+   "agent",
+   "routine",
+   "sessions"
+  ]
+ },
+ "github": {
+  "layer": "brain",
+  "t": "Private repositories",
+  "st": "planned",
+  "dir": "Files",
+  "sub": "Plan and code",
+  "sum": "The written source of truth.",
+  "when": [
+   "Claude pushes after every change",
+   "The weekly review reads it"
+  ],
+  "data": [
+   "Plan repo: rules, profile, plan, cards, review instructions",
+   "Code repo: the worker"
+  ],
+  "how": [
+   "Private, with the routine given access"
+  ],
+  "land": [
+   "Nothing from the weekly review"
+  ],
+  "lim": [
+   "Holds health details: keep private"
+  ],
+  "rel": [
+   "routine",
+   "sessions",
+   "agent"
+  ]
+ },
+ "routine": {
+  "layer": "brain",
+  "t": "Weekly review",
+  "st": "planned",
+  "dir": "Read and write",
+  "sub": "Claude on a schedule",
+  "sum": "Claude in the cloud reviews the week and writes next week's plan.",
+  "when": [
+   "The evening before plan day"
+  ],
+  "data": [
+   "Reads rules, plan, injuries, e1RM log, the week's data, feedback, last week's requested changes",
+   "Writes next week's review, changes and cards"
+  ],
+  "how": [
+   "Scheduled cloud routine with the database connector"
+  ],
+  "land": [
+   "Weekly plans table, insights log"
+  ],
+  "lim": [
+   "Small changes applied, big ones proposed",
+   "Never emails or writes to apps"
+  ],
+  "rel": [
+   "supabase",
+   "github",
+   "email",
+   "routines"
+  ]
+ },
+ "sessions": {
+  "layer": "brain",
+  "t": "Claude sessions",
+  "st": "planned",
+  "dir": "Read and write",
+  "sub": "The coach in chat",
+  "sum": "Claude in chat.",
+  "when": [
+   "Whenever the athlete opens a session"
+  ],
+  "data": [
+   "Edits the plan, rebuilds cards, queues pushes"
+  ],
+  "how": [
+   "Database connector, both repositories, the worker's deploy tool"
+  ],
+  "land": [
+   "Repositories, database"
+  ],
+  "lim": [
+   "Needs a session; automation runs without one"
+  ],
+  "rel": [
+   "supabase",
+   "github",
+   "dash",
+   "chat",
+   "feedback"
+  ]
+ },
+ "routines": {
+  "layer": "out",
+  "t": "Lifting app routines",
+  "st": "planned",
+  "dir": "Push",
+  "sub": "The week, ready to log",
+  "sum": "The week in the lifting app.",
+  "when": [
+   "On approval",
+   "At the default push time if not yet pushed",
+   "Updated in place when a day changes"
+  ],
+  "data": [
+   "A folder per week, a routine per day and location, warm-up sets, ramp-ups, back-offs, supersets, rest, full notes"
+  ],
+  "how": [
+   "Lifting app API with an exercise-name map and custom exercises"
+  ],
+  "land": [
+   "The app; a pushed-routines table"
+  ],
+  "lim": [
+   "Runs stay in the notes"
+  ],
+  "rel": [
+   "agent",
+   "hevylog",
+   "routine"
+  ]
+ },
+ "email": {
+  "layer": "out",
+  "t": "Plan email",
+  "st": "planned",
+  "dir": "Push and reply",
+  "sub": "Weekly check-in",
+  "sum": "Read the review, then approve or say what to change.",
+  "when": [
+   "Plan day morning",
+   "Change emails, usually the evening before the changed day"
+  ],
+  "data": [
+   "Review, changes, the week, an Approve-or-change button"
+  ],
+  "how": [
+   "Sent from an address on the athlete's domain to their verified inbox",
+   "A plain 'approve' reply approves; anything else is a change request",
+   "Signed plan page that closes when the week ends"
+  ],
+  "land": [
+   "The athlete's inbox; reply and approval times in weekly plans"
+  ],
+  "lim": [
+   "Programming alerts only, unless the athlete wants more"
+  ],
+  "rel": [
+   "agent",
+   "routine",
+   "routines",
+   "dash"
+  ]
+ },
+ "dash": {
+  "layer": "out",
+  "t": "Your app",
+  "st": "planned",
+  "dir": "Two-way",
+  "sub": "Plan, rehab, dashboards",
+  "sum": "A private app on the athlete's domain, on the phone's home screen: the workout cards with the feedback form, the injury tracker, and dashboards of the athlete's data over time.",
+  "when": [
+   "Any time",
+   "A changed day shows at once: the card is the same session the lifting app gets",
+   "Numbers refresh a few minutes after each data pull",
+   "Rehab check-in while an injury is active"
+  ],
+  "data": [
+   "Plan: day, week and cycle cards with whys, loads and per-location versions, with the feedback form",
+   "Rehab: protocol by phase with a video per drill, return gates, a check-in, a drill library, a report form",
+   "Dashboards: KPIs and charts (trend with a normal band, forecast, scatter, what moves a metric, correlation grid, before/after, notes); move, resize, undo",
+   "Explorer, day detail, logs, data health, metric definitions"
+  ],
+  "how": [
+   "Single-user sign-in on the whole site, checked again by the worker on every request",
+   "A fixed list of named queries; every value checked",
+   "A read-only database role that reads the metric cache, catalog and tags and writes only widgets, layouts, feedback and rehab entries through checking functions"
+  ],
+  "land": [
+   "Feedback, check-in, report, rating, dashboard, widget and placement tables"
+  ],
+  "lim": [
+   "Coaching, not a diagnosis; warning signs mean get seen",
+   "The dashboard key expires; renew it before then"
+  ],
+  "rel": [
+   "agent",
+   "supabase",
+   "sessions",
+   "feedback",
+   "routine",
+   "email"
+  ]
+ },
+ "chat": {
+  "layer": "out",
+  "t": "Chat with Claude",
+  "st": "planned",
+  "dir": "Two-way",
+  "sub": "Anything the data can't say",
+  "sum": "Travel, pain, missed days, approvals.",
+  "when": [
+   "Any day"
+  ],
+  "data": [
+   "Unavailable days, pain changes, missed sessions, big-change approvals"
+  ],
+  "how": [
+   "Claude sessions in the plan folder"
+  ],
+  "land": [
+   "Updates go into the files, then the plan"
+  ],
+  "lim": [
+   "No log and no note: Claude asks"
+  ],
+  "rel": [
+   "sessions"
+  ]
+ }
+};
+var ORDER=["oura","garmin","hevylog","feedback","agent","supabase","github","routine","sessions","routines","email","dash","chat"];
+var TL=[
+ {
+  "h": "Before each cycle",
+  "w": "Once per cycle, in a session.",
+  "ev": [
+   [
+    "Once",
+    "Write the cycle plan; the build script turns it into every card",
+    "Claude session",
+    "planned"
+   ],
+   [
+    "Once",
+    "Load the cards into the app and map every exercise to the lifting app",
+    "Claude session",
+    "planned"
+   ]
+  ]
+ },
+ {
+  "h": "Every day",
+  "w": "Automatic, in local time.",
+  "ev": [
+   [
+    "Night",
+    "Watch sweep of the last week",
+    "Worker",
+    "planned"
+   ],
+   [
+    "Morning",
+    "Wearable pull until the night's data is in",
+    "Worker",
+    "planned"
+   ],
+   [
+    "On save",
+    "Lifting app webhook: the workout lands in the database",
+    "Worker",
+    "planned"
+   ],
+   [
+    "After",
+    "Card feedback saved to the database",
+    "Athlete",
+    "planned"
+   ],
+   [
+    "Afternoon",
+    "Watch pull, lifting catch-up, wearable refresh",
+    "Worker",
+    "planned"
+   ]
+  ]
+ },
+ {
+  "h": "Every week",
+  "w": "The coaching loop.",
+  "ev": [
+   [
+    "Day before",
+    "Weekly review writes next week's plan",
+    "Weekly review",
+    "planned"
+   ],
+   [
+    "Plan day AM",
+    "Plan email with Approve-or-change",
+    "Worker",
+    "planned"
+   ],
+   [
+    "Plan day",
+    "Athlete approves or replies with changes",
+    "Athlete",
+    "planned"
+   ],
+   [
+    "Default time",
+    "Week pushed to the lifting app if not yet pushed",
+    "Worker",
+    "planned"
+   ]
+  ]
+ },
+ {
+  "h": "When something fails",
+  "w": "Every job writes a sync-log row.",
+  "ev": [
+   [
+    "Webhook",
+    "Missed calls caught by the daily catch-up",
+    "Worker",
+    "planned"
+   ],
+   [
+    "Push",
+    "A failed push changes nothing; the card page still shows the plan",
+    "Worker",
+    "planned"
+   ]
+  ]
+ }
+];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function list(a){return "<ul>"+a.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";}
+function sec(h,a){return '<div class="sec"><h3>'+h+'</h3>'+list(a)+'</div>';}
+var vm=document.getElementById("v-map"),vn=document.getElementById("v-node"),vt=document.getElementById("v-timeline");
+// System list grouped by layer
+var lay=document.getElementById("layers");
+lay.innerHTML=LAYERS.map(function(L){
+ return '<div class="layer"><h3>'+L[1]+'</h3>'+ORDER.filter(function(k){return N[k].layer===L[0];}).map(function(k){var n=N[k];
+  return '<a class="sys" href="#n-'+k+'"><i class="sq '+n.st+'" aria-hidden="true"></i><span>'+esc(n.t)+'<small>'+esc(n.dir)+' · '+esc(n.sub)+'</small></span><span class="chev" aria-hidden="true">›</span></a>';}).join("")+'</div>';
+}).join("");
+// Make the map boxes clickable
+Array.prototype.forEach.call(document.querySelectorAll(".map .node"),function(g){
+ var k=g.getAttribute("data-id"); if(!N[k]) return;
+ g.setAttribute("tabindex","0"); g.setAttribute("role","link"); g.setAttribute("aria-label",N[k].t+": details");
+ g.addEventListener("click",function(){go("n-"+k);});
+ g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go("n-"+k);}});
+});
+function node(k){
+ var n=N[k],i=ORDER.indexOf(k),p=ORDER[(i+ORDER.length-1)%ORDER.length],q=ORDER[(i+1)%ORDER.length];
+ var layer=LAYERS.filter(function(L){return L[0]===n.layer;})[0][1];
+ vn.innerHTML='<a class="back" href="#map">‹ All systems</a>'+
+ '<article class="card"><div><div class="kicker">'+esc(layer)+'</div><h2 class="title">'+esc(n.t)+'</h2></div>'+
+ '<div class="pills"><span class="pill '+n.st+'">'+S[n.st]+'</span><span class="pill">'+esc(n.dir)+'</span></div>'+
+ '<p class="lead">'+esc(n.sum)+'</p>'+
+ sec("When",n.when)+sec("What data",n.data)+sec("How it connects",n.how)+sec("Where it lands",n.land)+sec("Limits and upkeep",n.lim)+
+ '<div class="sec"><h3>Connected to</h3><div class="chips">'+n.rel.map(function(r){return '<a class="chip" href="#n-'+r+'">'+esc(N[r].t)+'</a>';}).join("")+'</div></div></article>'+
+ '<nav class="pager" aria-label="More systems"><a href="#n-'+p+'">‹ '+esc(N[p].t)+'</a><a href="#n-'+q+'">'+esc(N[q].t)+' ›</a></nav>';
+}
+vt.innerHTML='<div><div class="kicker">In production · local time</div><h2 class="headline">A day, a week, a cycle</h2></div>'+
+ '<p class="lead">What happens and when, in order. Tags show what runs today and what is still being built.</p>'+
+ '<div class="legend"><span><span class="st live">Live</span></span><span><span class="st partly">Partly live</span></span><span><span class="st planned">Planned</span></span></div>'+
+ '<div class="tl">'+TL.map(function(s){return '<section><h2>'+esc(s.h)+'</h2>'+(s.w?'<p class="swhy">'+esc(s.w)+'</p>':'')+
+  s.ev.map(function(e){return '<div class="ev"><div class="t">'+esc(e[0])+'</div><div class="w">'+esc(e[1])+'<span class="st '+e[3]+'">'+S[e[3]]+'</span><span class="who">'+esc(e[2])+'</span></div></div>';}).join("")+'</section>';}).join("")+'</div>';
+// Navigation runs in the page itself: embedded viewers (e.g. the phone app) may block hash changes
+var cur="map";
+try{if(location.hash)cur=location.hash.slice(1);}catch(e){}
+function go(h,fromHistory){
+ cur=h||"map";
+ if(!fromHistory){try{history.pushState({h:cur},"","#"+cur);}catch(e){}}
+ route();
+}
+document.addEventListener("click",function(e){
+ var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+ if(!a)return; e.preventDefault(); go(a.getAttribute("href").slice(1));
+});
+window.addEventListener("popstate",function(e){var h="map";try{h=(e.state&&e.state.h)||location.hash.slice(1)||"map";}catch(x){}go(h,true);});
+function route(){
+ var h=cur,k=h.indexOf("n-")===0?h.slice(2):null;
+ var isNode=!!(k&&N[k]),isTl=h==="timeline";
+ vm.hidden=isNode||isTl; vn.hidden=!isNode; vt.hidden=!isTl;
+ if(isNode) node(k);
+ document.getElementById("t-map").setAttribute("aria-current",(!isTl)?"page":"false");
+ document.getElementById("t-timeline").setAttribute("aria-current",isTl?"page":"false");
+ try{window.scrollTo(0,0);}catch(e){}
+}
+route();
+})();
+</script>

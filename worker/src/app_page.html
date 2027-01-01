@@ -1,0 +1,1811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/app/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="__APP_NAME__">
+<meta name="mobile-web-app-capable" content="yes">
+<title>__APP_NAME__</title>
+<style>
+/* Starter theme tokens (coach/design_system/tokens.json). The font is served by this Worker. */
+@font-face{font-family:Inter;src:url(/app/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;
+--bar:light-dark(#fff,#181d24);--solid:light-dark(#1f2937,#dfe3e8);--on-solid:light-dark(#fff,#111827);
+--accent:light-dark(#2563eb,#5b8def);--accent-strong:light-dark(#1d4ed8,#8fb4ff);--on-accent:light-dark(#fff,#0f1318);--soft:light-dark(#eaf1ff,#1e2c47);
+--page:light-dark(#f6f7f9,#0f1318);--surface:light-dark(#fff,#181d24);--sunk:light-dark(#eceff3,#232a33);
+--line:light-dark(#dfe3e8,#374151);--line-strong:light-dark(#7d8794,#6f7b8a);
+--ink:light-dark(#111827,#f3f5f8);--ink-body:light-dark(#374151,#d5dae1);--ink-muted:light-dark(#5b6472,#9aa5b3);
+--caution:#fdf0c8;--on-caution:#5c4300;--go:light-dark(#1a7f45,#5fcf8a);--danger:light-dark(#b42318,#ff9a8f);--band:light-dark(rgba(37,99,235,.09),rgba(143,180,255,.12));
+/* Charts: one main color, one contrast color (forecasts, typical lines, worse or opposite), one grey. */
+--series:light-dark(#2563eb,#8fb4ff);--contrast:light-dark(#c2410c,#ffa266);--series2:light-dark(#7d8794,#9aa5b3);
+--font:Inter,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;--radius:12px;--radius-s:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--font);overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;border-radius:0}
+:focus-visible{outline:2px solid var(--accent-strong);outline-offset:2px}
+.app{display:flex;height:100%}
+.main{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
+.scroll{flex:1;min-height:0;overflow:auto;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.kick{font:400 11px var(--font);color:var(--ink-muted)}
+.ttl{font:600 20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navlbl{font:400 11px var(--font);color:var(--ink-muted);padding:14px 16px 6px}
+.rail{width:86px;background:var(--bar);border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.brand{font:600 15px var(--font);color:var(--ink);padding:16px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.ri{margin:4px 6px 0;padding:12px 2px;border-radius:var(--radius-s);font:500 12px var(--font);color:var(--ink-muted);text-align:center;min-height:48px}
+.ri.on{color:var(--accent-strong);background:var(--soft);font-weight:600}
+@media (hover:hover){.ri:hover{color:var(--ink)}}
+.rail .sp{flex:1}
+.col2{width:224px;background:var(--sunk);border-right:1px solid var(--line);flex:none;display:flex;flex-direction:column;overflow:auto}
+.ci{display:block;width:100%;text-align:left;padding:8px 16px;font:400 14px var(--font);color:var(--ink-body);border-left:4px solid transparent;min-height:40px}
+.ci.on{background:var(--soft);color:var(--accent-strong);font-weight:600}
+.ci small{display:block;color:var(--ink-muted);font-size:11px;font-weight:400}
+.ci.muted{color:var(--ink-muted)}
+.gh{display:block;width:100%;text-align:left}
+.srch{margin:12px 12px 4px;border:1px solid var(--line-strong);background:var(--surface);padding:7px 10px;font-size:13px;width:calc(100% - 24px)}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.hdr .grow{flex:1}
+.chip{border:1px solid var(--line-strong);margin-left:-1px;padding:6px 10px;font:600 12px var(--font);background:var(--surface);color:var(--ink);white-space:nowrap;min-height:32px}
+.chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.chip.lead{margin-left:0;border-color:var(--ink)}
+.chip.cmp{margin-left:8px}
+.chip:disabled{opacity:.45;cursor:default}
+.datebar{display:flex;flex-wrap:wrap;align-items:center}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.bar .chips{display:flex}
+.bar .note{font-size:12px;color:var(--ink-muted)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:12px;margin-bottom:12px}
+.grid.charts{grid-auto-rows:120px;grid-auto-flow:row dense}
+.w{background:var(--surface);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.w h4{margin:0;font:600 12px var(--font);flex:1}
+.w .note{font-size:12px;color:var(--ink-muted);line-height:1.35;margin:0}
+.w .body{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;gap:4px}
+.w svg{width:100%;display:block;overflow:visible}
+.wh{display:flex;align-items:center;gap:6px}
+.wb{width:28px;height:26px;border:1px solid var(--line);font-size:13px;line-height:1;color:var(--ink-muted);flex:none}
+@media (hover:hover){.wb:hover{color:var(--ink);border-color:var(--ink)}}
+.wb.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.drag{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:inline-flex;align-items:center;justify-content:center}
+.rsz{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;-webkit-user-select:none;user-select:none}
+.rsz::after{content:"";position:absolute;right:4px;bottom:4px;width:9px;height:9px;border-right:2px solid var(--line-strong);border-bottom:2px solid var(--line-strong)}
+.editing .w{outline:1px dashed var(--line-strong);outline-offset:-1px}
+.w.dragging{opacity:.4}
+.w.drop-before{box-shadow:-4px 0 0 var(--accent)}
+.tile{text-align:left;cursor:pointer;gap:3px}
+@media (hover:hover){.tile:hover{border-color:var(--ink)}}
+.big{font:600 30px/1 var(--font);font-variant-numeric:tabular-nums}
+.big small{font:400 13px var(--font);color:var(--ink-muted);margin-left:4px}
+.vd{font:600 12px var(--font);}
+.vd.good{color:var(--go)}.vd.bad{color:var(--danger)}.vd.flat{color:var(--ink-muted)}
+.delta{font:400 12px var(--font);color:var(--ink-muted)}
+.addw{border:2px dashed var(--line-strong);background:transparent;color:var(--ink-muted);font:600 13px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;min-height:90px}
+.addw small{display:block;font:400 11px var(--font);}
+@media (hover:hover){.addw:hover{border-color:var(--ink);color:var(--ink)}}
+.rank{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:4px 8px;align-items:center;font-size:12px}
+.rank .rb{height:10px;background:var(--sunk);position:relative}.rank .rb i{position:absolute;top:0;bottom:0}
+.rank .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-muted)}
+.rank .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font:600 11px var(--font);color:var(--ink-muted);background:var(--sunk);padding:6px 8px}
+table.t td{border-top:1px solid var(--line);padding:6px 8px;font-variant-numeric:tabular-nums;vertical-align:top}
+table.t .r{text-align:right}
+.ph{background:var(--surface);border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.ph h3{font:600 16px var(--font);margin:0 0 8px}
+.ph p{margin:0 0 8px;color:var(--ink-body)}
+.err{color:var(--danger);font-size:13px}
+.skel{background:var(--sunk);min-height:40px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.axis{font:400 10px var(--font);fill:var(--ink-muted)}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#1f2937;color:#fff;border-radius:var(--radius-s);font:400 12px/1.35 var(--font);padding:6px 8px;max-width:260px;display:none}
+.tip b{font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2937;color:#fff;border-radius:var(--radius-s);padding:10px 14px;font:600 13px var(--font);z-index:60;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px)}
+.toast button{color:#fff;text-decoration:underline;font:600 13px var(--font)}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:var(--radius);width:min(520px,100%);max-height:90vh;max-height:90dvh;overflow:auto;padding:16px}
+.modal h3{font:600 18px var(--font);margin:0 0 4px}
+.fl{display:block;font:400 11px var(--font);color:var(--ink-muted);margin:12px 0 4px}
+.inp{width:100%;border:1px solid var(--line-strong);border-radius:3px;padding:8px 10px;background:var(--surface);min-height:40px}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{border:1px solid var(--line-strong);margin:0 -1px -1px 0;padding:7px 10px;font:600 12px var(--font);min-height:36px}
+.seg button.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btn{min-height:44px;padding:0 16px;font:600 14px var(--font);background:var(--accent-strong);color:var(--on-accent)}
+.btn2{min-height:44px;padding:0 16px;font:600 14px var(--font);border:1px solid var(--line-strong);background:var(--surface)}
+.hint{font-size:12px;color:var(--ink-muted);margin:4px 0 0}
+.pv{background:var(--sunk);padding:10px;margin-top:12px;font-size:13px}
+.ptop{background:var(--bar);color:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px;min-height:52px;flex:none;padding-top:env(safe-area-inset-top);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.ptop .t{font:600 16px var(--font);flex:1;text-align:left;color:var(--ink);min-height:44px}
+.pbtn{font:600 12px var(--font);color:var(--ink);border-radius:var(--radius-s);border:1px solid var(--line-strong);padding:7px 10px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end;z-index:30}
+.sheet{background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;padding:8px 0 max(16px,env(safe-area-inset-bottom));max-height:80%;overflow:auto}
+.sheet .ci{font-size:16px;padding:12px 18px 12px 14px;min-height:48px}
+.dayg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto 70px;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:13px;align-items:center}
+.mrow .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.mrow .z{text-align:right;font:400 12px var(--font)}
+.ins{font-size:13px;line-height:1.4;color:var(--ink-body);margin:0}
+.ins b{color:var(--ink)}
+.rs{margin:2px 0 0;max-width:340px}
+.rs .tr{position:relative;height:8px;background:linear-gradient(90deg,var(--contrast) 0%,var(--sunk) 35%,var(--sunk) 65%,var(--series) 100%);opacity:.55}
+.rs .mk{position:absolute;top:-4px;width:3px;height:16px;background:var(--ink);transform:translateX(-1px)}
+.rs .lb{display:flex;justify-content:space-between;font:400 10.5px var(--font);color:var(--ink-muted);margin-top:3px}
+.kedit{position:absolute;top:6px;right:6px;z-index:2;opacity:.55}
+@media (hover:hover){.kedit:hover{opacity:1}}
+.kdrag{position:absolute;top:6px;right:38px;z-index:2;opacity:.55}
+.w .wh[data-drag]{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lgd{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;margin-top:6px;font:400 11px var(--font);color:var(--ink-muted);text-align:center}.lgd span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lgd svg,.w .lgd svg{width:auto;display:inline-block;flex:none;overflow:visible}.lgd b{font:600 12px var(--font);color:var(--ink)}.lgd i{font:400 12px var(--font);font-style:normal;opacity:.75;color:var(--ink)}
+.mx{display:grid;gap:2px;font-size:11px;align-items:center}
+.mx .c{height:100%;min-height:26px;display:flex;align-items:center;justify-content:center;font:600 12px var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+.mx .c.ns{font-weight:400;opacity:.75}
+.mx .h{font:400 11px var(--font);color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx .v{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;max-height:90px}
+.rlink{text-decoration:none;display:block}
+.rlink .ext{display:block;font-size:9px;opacity:.6;}
+.datebar input[type=date]{height:32px;margin-left:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:400 12px var(--font);padding:0 6px}
+.tagl{display:flex;flex-wrap:wrap;gap:6px}
+.ongo{margin:6px 0 14px;font-size:13px;color:var(--ink-muted)}.ongo b{font:600 12px var(--font);margin-right:6px}.ongo span{opacity:.8}
+.tagl span{background:var(--caution);color:var(--on-caution);border-radius:999px;font:600 12px var(--font);padding:2px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tw{overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--line);background:var(--surface)}
+.lt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.lt th{position:sticky;top:0;z-index:2;text-align:left;font:600 11px var(--font);color:var(--ink-muted);background:var(--sunk);padding:0;white-space:nowrap;border-bottom:1px solid var(--line)}
+.lt th button{all:unset;cursor:pointer;display:block;padding:7px 8px}
+.lt th button:focus-visible{outline:2px solid var(--accent)}
+.lt th.on{color:var(--ink)}
+.lt td{border-top:1px solid var(--line);padding:6px 8px;font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap;background:var(--surface)}
+.lt td.r,.lt th.r button{text-align:right}
+.lt td.long{white-space:normal;min-width:240px;max-width:420px}
+.lt td.wrap{white-space:normal;min-width:180px;max-width:320px}
+.lt th:first-child,.lt td:first-child{position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
+.lt th:first-child{z-index:3}
+@media (hover:hover){.lt tr:hover td{background:var(--sunk)}}
+.lt td small{display:block;color:var(--ink-muted);font-size:11px}
+.lt td.up{color:var(--go);font-weight:600}
+.lt .daybtn{all:unset;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.lt .star{color:var(--accent);font-weight:600}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tbar .srch{margin:0;width:auto;flex:1 1 200px;max-width:320px}
+.tbar .sp{flex:1}
+.tbar .seg{margin:0}
+.mkl{font:600 9px var(--font);fill:var(--ink-muted)}
+.trn{display:grid;gap:8px}
+.trn .it{border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.trn .it:first-child{border-top:0;padding-top:0}
+.trn .it b{font-size:14px}
+.defl{list-style:none;margin:0;padding:0}
+.defl li{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) minmax(200px,280px);gap:4px 16px;border-top:1px solid var(--line);padding:10px 0;font-size:13px;line-height:1.45}
+.defl li:first-child{border-top:0}
+.defl .dn{font-weight:600;color:var(--ink)}
+.defl .dd{color:var(--ink-body)}
+.defl .dm{display:flex;flex-wrap:wrap;gap:4px 6px;align-content:start}
+.defl .dm span{font:400 11px var(--font);color:var(--ink-muted);background:var(--sunk);padding:2px 6px;white-space:nowrap}
+.defl .dm .good{color:var(--ink)}
+.defl .dm .u{font-size:12px}
+.cwrap{max-width:1100px}
+.cnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.cnav .chip{margin-left:0}.cnav .grow{flex:1}.cnav .seg button{min-height:32px;padding:5px 12px}
+.cardg{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.cardg.rest{grid-template-columns:minmax(0,1fr)}
+.cardg .ph{margin-bottom:0}
+.fbk{position:sticky;top:0}
+.ccard{display:flex;flex-direction:column;gap:14px}
+.ctitle{font:600 26px/1.15 var(--font);margin:2px 0 0;color:var(--ink)}
+.ccard .cnote{color:var(--ink);font-size:13px;margin:0}
+.cmeta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:400 12px var(--font);padding:4px 8px;background:var(--solid);color:var(--on-solid);border-radius:999px}
+.pill.n{background:transparent;color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.sname{font:600 20px var(--font);margin:0 0 4px;color:var(--ink)}
+.ccard .lead,.ccard .why{margin:0;color:var(--ink-body)}
+.csec h4{font:600 14px var(--font);margin:0 0 4px;color:var(--ink)}
+.swhy{font-size:13px;line-height:1.4;color:var(--ink-muted);margin:0 0 6px!important}
+.crow{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line)}
+.crow .l{font-weight:600;color:var(--ink)}
+.crow .v{font:400 15px/1.35 var(--font);color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.pct{color:var(--accent-strong);font-weight:600}
+.cseg button{flex:1;min-height:44px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips .chip{margin-left:0;min-width:42px;min-height:42px}
+.frow{display:flex;gap:8px;margin-top:6px}.frow[hidden]{display:none}
+.fbk .fl{margin-top:14px}
+.inp[type=time],.inp[type=date],.datebar input[type=date],input.chip[type=date]{display:block;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+.inp[type=time]::-webkit-date-and-time-value,.inp[type=date]::-webkit-date-and-time-value,.datebar input[type=date]::-webkit-date-and-time-value,input.chip[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+.hint.ok{color:var(--go);font-weight:600}.hint.err{color:var(--danger)}
+.wday{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;padding:11px 4px;border-top:1px solid var(--line);align-items:baseline}
+.wday b{font:600 14px var(--font);color:var(--ink)}
+.wday small{display:block;color:var(--ink-muted);font-size:13px}
+.wday .m{font:400 13px var(--font);color:var(--ink-muted);text-align:right;white-space:nowrap}
+.wday .m .ok,.okc{color:var(--go);font-weight:600}
+.wday.now{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
+@media (hover:hover){.wday:hover:not(:disabled){background:var(--sunk)}}
+.wday.wk{grid-template-columns:minmax(0,1fr) auto}
+.pph{font:600 18px var(--font);color:var(--ink);margin-top:10px}
+.phil summary{cursor:pointer;font:600 13px var(--font);min-height:32px}
+.phil p{margin:8px 0 0}
+.scroll.flush{padding:0;overflow:hidden}
+.exw{height:440px;margin-top:12px}.exf .inp{max-width:420px}
+.dfilt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.dfilt .chip{margin-left:0}
+.ifeed>.ph{margin-bottom:14px}.ins{height:auto;margin:0 0 16px;padding:18px 20px}
+.inh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.imode{font:600 11px var(--font);padding:3px 8px}.imode.act{background:var(--accent);color:#fff}.imode.think{background:var(--ink);color:var(--page)}.ihz{font:400 12px var(--font);color:var(--ink-muted)}
+.ititle{margin:10px 0 6px;font-size:20px;line-height:1.25;color:var(--ink)}
+.ich{margin:10px 0 4px}.ich svg{width:100%;display:block}.ich h5,.iyl{margin:8px 0 2px;font:600 12px var(--font);color:var(--ink-muted)}.ipan{display:grid;gap:0 16px}.inn{margin:4px 0 0}
+.itxt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0 6px}.itxt h5{margin:0 0 4px;font:600 12px var(--font);color:var(--ink-muted)}.itxt .act h5{color:var(--accent-strong)}.itxt .act,.itxt .think{border-left:3px solid var(--accent);padding-left:12px}.itxt .think{border-left-color:var(--ink)}.itxt p{margin:0;color:var(--ink-body);line-height:1.5}
+.isure,.icav{margin:6px 0 0}
+.rehabf{border:0;width:100%;height:100%;display:block;background:var(--page)}
+.col2 .hint a,.sheet .hint a{color:inherit}
+@media (max-width:999px){
+.exw{height:380px}
+  .cardg{grid-template-columns:minmax(0,1fr)}
+  .fbk{position:static}
+  .wday{grid-template-columns:minmax(0,1fr) auto}
+  .wday b{grid-column:1/-1}
+  .ctitle{font-size:22px}
+  .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid.charts{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+  .w{grid-column:auto!important;grid-row:auto!important}
+  .grid.charts .w{min-height:240px}
+  .rsz{display:none}
+  .exg{grid-template-columns:minmax(0,1fr)}
+  .defl li{grid-template-columns:minmax(0,1fr);gap:4px}
+  .itxt{grid-template-columns:1fr;gap:12px}.ins{padding:14px}.ititle{font-size:18px}
+  .tw{max-height:none}
+  .tbar .srch{max-width:none}
+  .srch.defs{max-width:none!important;width:100%}
+}
+/* Starter look: plain cards, one font, one accent. Replace it with the athlete's own design (interview Topic 9). */
+.w,.ph,.tw,.addw,.pv{border-radius:var(--radius)}
+.btn,.btn2,.chip,.seg button,.inp,.srch,.wb,.datebar input[type=date],.addw,.skel{border-radius:var(--radius-s)}
+.chip{margin-left:0}.seg,.bar .chips,.datebar{gap:6px}.seg button{margin:0}
+.chip.on,.seg button.on{background:var(--accent-strong);color:var(--on-accent);border-color:var(--accent-strong)}
+.imode,.defl .dm span{border-radius:999px}
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+<div id="tip" class="tip" role="tooltip"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+// ============================================================ helpers
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const LS = { get(k, d) { try { const v = localStorage.getItem("cd_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("cd_" + k, JSON.stringify(v)); } catch {} } };
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtDay = (d, year) => { if (!d) return "–"; const [y, m, dd] = d.split("-"); return `${MON[+m - 1]} ${+dd}${year ? " " + y : ""}`; };
+const dow = (d) => ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(d + "T12:00:00Z").getUTCDay()];
+const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const isPhone = () => window.innerWidth < 1000;
+
+// ============================================================ API (named queries only; the page never sends SQL)
+async function api(calls) {
+  const r = await fetch("/app/api", { method: "POST", headers: { "content-type": "application/json", "x-coach": "1" }, body: JSON.stringify({ calls }), credentials: "same-origin" });
+  if (r.status === 403) { qcClear(); location.reload(); throw new Error("Sign in again"); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j.results;
+}
+// Reads made in the same moment go out as one request (a dashboard makes about a dozen at once).
+let pending = [], flushT = null;
+// Dashboard reads are kept in this browser (localStorage) and shown at once on the next visit,
+// then checked against the server in the background; if anything changed, the screen redraws with the fresh numbers.
+// Only reads are kept; a save drops the saved dashboards and layout so the next read is fresh. A sign-in failure clears it.
+const QC_V = 1, QC_KEEP = new Set(["catalog", "list", "tags", "marks", "load", "kpi", "trend", "forecast", "pairs", "corr", "rank", "link", "before_after"]);
+const QC = (() => { try { const o = JSON.parse(localStorage.getItem("cd_qc") || "null"); return o && o.v === QC_V && o.e ? o.e : {}; } catch { return {}; } })();
+const QFRESH = new Map(); // key -> when this visit last asked the server
+let qcT = null, qBg = 0, qDirty = false, PDOWN = false, PUP = 0, QGEN = 0; // QGEN: bumped when kept reads are dropped
+addEventListener("pointerdown", () => (PDOWN = true), true);
+addEventListener("pointerup", () => { PDOWN = false; PUP = Date.now(); }, true);
+addEventListener("pointercancel", () => { PDOWN = false; PUP = Date.now(); }, true);
+function qcSave() {
+  clearTimeout(qcT);
+  qcT = setTimeout(() => {
+    try {
+      const keys = Object.keys(QC).sort((a, b) => QC[b].t - QC[a].t);
+      keys.slice(250).forEach((k) => delete QC[k]);
+      let s = JSON.stringify({ v: QC_V, e: QC });
+      for (let n = Math.min(keys.length, 250); s.length > 2e6 && n > 10; n = Math.floor(n / 2)) { keys.slice(n / 2).forEach((k) => delete QC[k]); s = JSON.stringify({ v: QC_V, e: QC }); }
+      localStorage.setItem("cd_qc", s);
+    } catch { try { localStorage.removeItem("cd_qc"); } catch {} }
+  }, 500);
+}
+function qcClear() { QGEN++; Object.keys(QC).forEach((k) => delete QC[k]); QFRESH.clear(); try { localStorage.removeItem("cd_qc"); } catch {} }
+function qcDrop(names) { QGEN++; Object.keys(QC).forEach((k) => { if (names.includes(k.slice(0, k.indexOf("|")))) delete QC[k]; }); qcSave(); }
+function q(name, p = {}) {
+  if (!QC_KEEP.has(name)) return qNet(name, p);
+  const key = name + "|" + JSON.stringify(p);
+  const fetchKeep = (gen = QGEN) => qNet(name, p).then((d) => {
+    const s = JSON.stringify(d ?? null), old = QC[key];
+    if (gen !== QGEN) return { d, changed: false }; // a save happened meanwhile: this answer may be older than it
+    QFRESH.set(key, Date.now()); QC[key] = { t: Date.now(), d: JSON.parse(s) }; qcSave();
+    return { d, changed: !old || JSON.stringify(old.d) !== s };
+  });
+  const hit = QC[key];
+  if (!hit) return fetchKeep().then((r) => r.d);
+  if (Date.now() - (QFRESH.get(key) || 0) > 60_000) {
+    QFRESH.set(key, Date.now()); qBg++;
+    fetchKeep().then((r) => { if (r.changed) qDirty = true; }, () => {}).finally(() => { if (--qBg === 0 && qDirty) { qDirty = false; freshArrived(); } });
+  }
+  return Promise.resolve(JSON.parse(JSON.stringify(hit.d)));
+}
+// Fresh numbers came in after the kept ones were shown: redraw, unless the athlete is in the middle of something.
+async function freshArrived() {
+  if (S.edit || S.pop || PDOWN || Date.now() - PUP < 2000 || $(".modalbg") || document.activeElement?.matches?.("input,textarea,select")) return;
+  const y = $("#body")?.scrollTop || 0;
+  try { await boot(); } catch { return; }
+  render();
+  requestAnimationFrame(() => { const b = $("#body"); if (b) b.scrollTop = y; });
+}
+function qNet(name, p = {}) {
+  return new Promise((resolve, reject) => {
+    pending.push({ c: { q: name, p }, resolve, reject });
+    if (!flushT) flushT = setTimeout(flush, 0);
+  });
+}
+async function flush() {
+  flushT = null;
+  const batch = pending.splice(0, 30);
+  if (pending.length) flushT = setTimeout(flush, 0);
+  try {
+    const res = await api(batch.map((b) => b.c));
+    res.forEach((r, i) => (r.ok ? batch[i].resolve(r.data) : batch[i].reject(new Error(r.error))));
+  } catch (e) { batch.forEach((b) => b.reject(e)); }
+}
+async function write(name, p) {
+  qcDrop(["load", "list"]);
+  const [r] = await api([{ q: name, p }]);
+  if (!r.ok) throw new Error(r.error);
+  return r.data;
+}
+
+// ============================================================ state
+const S = {
+  sec: ((v) => (v === "plan" ? "cards" : v))(LS.get("sec", "dash")), dash: LS.get("dash", "home"), range: LS.get("range", "90D"), from: LS.get("from", null), to: LS.get("to", null), cmp: false,
+  col: LS.get("col", false), edit: false, how: new Set(), exp: null, grp: LS.get("grp", { more: true }), day: null, pop: null, search: "",
+  ex: LS.get("ex", { x: "bedtime", y: "sleep_score", days: 365, detrend: true, control: "", skipTags: false, lag: 0 }),
+  tbl: LS.get("tbl", "sessions"), tsort: LS.get("tsort", {}), tf: LS.get("tf", {}), tq: "",
+  marks: LS.get("marks", { plan: true, health: true, life: false, oura: false }),
+  exk: LS.get("exk", "insights"), exs: LS.get("exs", {}), ins: null, ifilt: LS.get("ifilt", "all"),
+  cday: null, cview: LS.get("cview", "day"), cvar: {}, fbf: {}, rtab: LS.get("rtab", "today"),
+  dcols: LS.get("dcols", ["hrv", "rhr", "sleep_h", "sleep_score", "readiness", "steps", "stress_high_min", "load"]),
+};
+const save = () => { LS.set("cview", S.cview); LS.set("rtab", S.rtab); LS.set("sec", S.sec); LS.set("dash", S.dash); LS.set("range", S.range); LS.set("from", S.from); LS.set("to", S.to); LS.set("col", S.col); LS.set("grp", S.grp); LS.set("ex", S.ex); LS.set("exk", S.exk); LS.set("exs", S.exs); LS.set("tbl", S.tbl); LS.set("tsort", S.tsort); LS.set("tf", S.tf); LS.set("marks", S.marks); LS.set("dcols", S.dcols); LS.set("ifilt", S.ifilt); };
+let CAT = [], CATM = {}, DASHES = [], CUR = null, TAGS = [], LAST_DAY = null, MARKS = [];
+const RANGES = { "14D": 14, "30D": 30, "90D": 90, "6M": 182, "1Y": 365, "2Y": 730, "All": 1100 };
+const SECT = [["dash", "Dashboards", "Dash"], ["explore", "Explore", "Explore"], ["day", "Day detail", "Day"], ["cards", "Plan", "Plan"], ["logs", "Training logs", "Logs"], ["rehab", "Rehab", "Rehab"], ["health", "Data health", "Data"], ["defs", "Definitions", "Defs"]];
+const NOCOL = ["health", "day", "defs"];
+const undo = [];
+
+// ============================================================ formatting
+const clock = (h) => { h = ((h % 24) + 24) % 24; let hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh = (hh + 1) % 24; mm = 0; } const ap = hh >= 12 ? "pm" : "am"; return `${hh % 12 || 12}:${String(mm).padStart(2, "0")}${ap}`; };
+const dur = (h) => { const neg = h < 0; h = Math.abs(h); let hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; } return `${neg ? "−" : ""}${hh}:${String(mm).padStart(2, "0")}`; };
+const CLOCK = ["bedtime", "wake_h", "start_h"];
+function fmt(key, v, opts = {}) {
+  if (v == null || Number.isNaN(+v)) return "–";
+  v = +v; const m = CATM[key] || {};
+  if (key === "bedtime") return clock(20 + v);
+  if (key === "wake_h" || key === "start_h") return clock(v);
+  if (m.unit === "h") return dur(v);
+  if (key === "run_pace" || key === "run_gap_pace" || key === "pace") { const mm = Math.floor(v), ss = Math.round((v - mm) * 60); return `${mm}:${String(ss).padStart(2, "0")}`; }
+  const d = opts.dec ?? (m.decimals ?? (Math.abs(v) >= 100 ? 0 : 1));
+  return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+const unitOf = (key) => { const u = (CATM[key] || {}).unit; return CLOCK.includes(key) ? "" : u === "h" ? "h" : u === "score" || u === "0/1" ? "" : u || ""; };
+const nameOf = (key) => (CATM[key] || {}).name || key;
+// A change in the metric's own units (clock and hour metrics show minutes).
+function fmtChange(key, d) {
+  if (d == null || Number.isNaN(d)) return "";
+  const m = CATM[key] || {}, s = d > 0 ? "+" : d < 0 ? "−" : "±";
+  if (CLOCK.includes(key) || m.unit === "h") return `${s}${Math.round(Math.abs(d) * 60)} min`;
+  return `${s}${fmt(key, Math.abs(d))}${unitOf(key) ? " " + unitOf(key) : ""}`;
+}
+
+// ============================================================ charts (SVG drawn here; no outside libraries, so no outside code runs)
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+function hideTip() { tip.style.display = "none"; }
+function scale(d0, d1, r0, r1) { const k = d1 === d0 ? 0 : (r1 - r0) / (d1 - d0); return (v) => r0 + (v - d0) * k; }
+function niceTicks(lo, hi, n = 4) {
+  if (!(hi > lo)) return [lo];
+  const step0 = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(step0))), f = step0 / p;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const path = (pts) => { let s = "", pen = false; for (const p of pts) { if (p == null) { pen = false; continue; } s += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; } return s; };
+function area(lo, hi) {
+  let s = "", run = [];
+  const close = () => { if (run.length > 1) s += "M" + run.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "L" + run.slice().reverse().map((p) => p[0].toFixed(1) + "," + p[2].toFixed(1)).join("L") + "Z"; run = []; };
+  for (let i = 0; i < lo.length; i++) { if (lo[i] && hi[i]) run.push([lo[i][0], hi[i][1], lo[i][1]]); else close(); }
+  close(); return s;
+}
+const boxH = (el, fallback) => Math.max(120, Math.floor((el.clientHeight || fallback) - 4));
+
+// Legend under every chart (not the "What moves" list): keys side by side, wrapping, centered under the visual.
+const LG = {
+  dot: (c, open) => `<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3.5" fill="${open ? "none" : c}" fill-opacity=".6" stroke="${c}" stroke-width="1.2"/></svg>`,
+  line: (c, w = 2, dash = "") => `<svg width="22" height="12" aria-hidden="true"><line x1="1" x2="21" y1="6" y2="6" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/></svg>`,
+  box: (c, op = 1, edge) => `<svg width="14" height="12" aria-hidden="true"><rect x="1" y="1" width="12" height="10" fill="${c}" fill-opacity="${op}"${edge ? ` stroke="var(--line-strong)" stroke-width="1"` : ""}/></svg>`,
+  vline: (c) => `<svg width="10" height="14" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="13" stroke="${c}" stroke-width="2"/></svg>`,
+};
+const legendHtml = (items) => { const it = items.filter(Boolean); return it.length ? `<div class="lgd" role="list" aria-label="Legend">${it.map(([sw, t]) => `<span role="listitem">${sw}${esc(t)}</span>`).join("")}</div>` : ""; };
+/** Height the legend takes at this width, so the chart shrinks to make room for it. */
+const legendH = (el, html) => { if (!html) return 0; el.innerHTML = html; const h = el.firstChild.getBoundingClientRect().height || 0; el.innerHTML = ""; return h ? Math.ceil(h) + 6 : 0; };
+const MLEG = { phase: [LG.line("var(--ink-muted)", 3), "Training phase"], test: [LG.box("var(--caution)", 0.45), "Test week"], deload: [LG.box("var(--go)", 0.35), "Deload"], taper: [LG.box("var(--go)", 0.35), "Taper"], intro: [LG.box("var(--line-strong)", 0.45), "Intro week"],
+  illness: [LG.box("var(--contrast)", 0.3), "Illness or injury"], injury: [LG.box("var(--contrast)", 0.3), "Illness or injury"], life: [LG.box("var(--series2)", 0.3), "Life event"], context: [LG.box("var(--series2)", 0.3), "Life event"], oura: [LG.box("var(--ink-muted)", 0.6), "Oura tag"] };
+
+/** Time chart. rows: [{day, value, avg7, band_lo, band_hi, fc, lo80, hi80, cmp}] */
+// Y-axis title, written up the left edge: the metric and its unit (clock metrics say "clock time").
+const axisName = (key) => `${nameOf(key)}${CLOCK.includes(key) ? " (clock time)" : unitOf(key) ? ` (${unitOf(key)})` : ""}`;
+const yTitle = (key, top, bottom) => `<text class="axis" transform="translate(11 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">${esc(axisName(key))}</text>`;
+function timeChart(el, rows, key, o = {}) {
+  if (!rows.length) { el.innerHTML = `<p class="note">No data in this range.</p>`; return; }
+  const mk = o.noMarks ? [] : chartMarks(rows), has = (k) => rows.some((r) => r[k] != null);
+  const lg = legendHtml([
+    has("value") && [rows.length <= 120 ? LG.dot("var(--series)") : LG.line("var(--series2)", 1), "Each day"],
+    has("avg7") && [LG.line("var(--series)", 2.4), "7-day average"],
+    has("band_lo") && [LG.box("var(--band)", 1, true), "Normal range"],
+    o.cmp && has("cmp") && [LG.line("var(--series2)", 1.5, "4 3"), "Same days last year"],
+    has("fc") && [LG.line("var(--contrast)", 2.2, "5 3"), "Forecast"],
+    has("lo80") && [LG.box("color-mix(in srgb,var(--contrast) 14%,transparent)", 1), "Likely range (80%)"],
+    ...[...new Set(mk.map((m) => MLEG[m.kind]?.[1]))].filter(Boolean).map((t) => Object.values(MLEG).find((v) => v[1] === t)),
+  ]);
+  const W = Math.max(280, el.clientWidth || 600), H = Math.max(110, (o.h || 180) - legendH(el, lg)), L = 56, R = 8, T = 8, B = 20;
+  const vals = rows.flatMap((r) => [r.value, r.avg7, r.band_lo, r.band_hi, r.fc, r.lo80, r.hi80, r.cmp]).filter((v) => v != null).map(Number);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const x = scale(0, rows.length - 1, L, W - R), y = scale(lo, hi, H - B, T);
+  const P = (k) => rows.map((r, i) => (r[k] == null ? null : [x(i), y(+r[k])]));
+  const ticks = niceTicks(lo, hi, Math.min(8, Math.max(3, Math.round(H / 50))));
+  const xt = []; const every = Math.max(1, Math.round(rows.length / (W / 90)));
+  for (let i = 0; i < rows.length; i += every) xt.push(i);
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(o.label || nameOf(key))} over time">`;
+  s += ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text class="axis" x="${L - 4}" y="${y(t) + 3}" text-anchor="end">${esc(fmt(key, t, { dec: Math.abs(hi - lo) < 5 ? 1 : 0 }))}</text>`).join("");
+  s += xt.map((i) => `<text class="axis" x="${x(i)}" y="${H - 5}" text-anchor="middle">${fmtDay(rows[i].day)}</text>`).join("") + yTitle(key, T, H - B);
+  s += `<path d="${area(P("band_lo"), P("band_hi"))}" fill="var(--band)"/>`;
+  s += `<path d="${area(P("lo80"), P("hi80"))}" fill="var(--contrast)" fill-opacity=".14"/>`;
+  const step = rows.length > 1 ? (W - L - R) / (rows.length - 1) : 0;
+  for (const m of mk) {
+    const xa = Math.max(L, x(m.i0) - step / 2), xb = Math.min(W - R, x(m.i1) + step / 2), w = Math.max(2, xb - xa), fits = (t) => w > t.length * 5.6 + 6;
+    const st = MSTYLE[m.kind] || MSTYLE.life;
+    if (st.strip === "top") s += `<rect x="${xa}" y="${T}" width="${w}" height="3" fill="var(--ink-muted)" opacity=".45"/>${fits(m.label) ? `<text class="mkl" x="${xa + 3}" y="${T + 12}">${esc(m.label)}</text>` : ""}`;
+    else if (st.strip === "tick") s += `<rect x="${xa}" y="${H - B - 4}" width="${w}" height="4" fill="var(--ink-muted)" opacity=".6"/>`;
+    else s += `<rect x="${xa}" y="${T}" width="${w}" height="${H - T - B}" fill="${st.fill}" opacity="${st.op}"/>${fits(m.label) && !st.noLabel ? `<text class="mkl" x="${xa + 3}" y="${st.y === "bottom" ? H - B - 6 : T + 23}">${esc(m.label)}</text>` : ""}`;
+  }
+  if (o.cmp) s += `<path d="${path(P("cmp"))}" fill="none" stroke="var(--series2)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s += `<path d="${path(P("value"))}" fill="none" stroke="var(--series2)" stroke-width="1"/>`;
+  if (rows.length <= 120) s += rows.map((r, i) => (r.value == null ? "" : `<circle cx="${x(i).toFixed(1)}" cy="${y(+r.value).toFixed(1)}" r="1.8" fill="var(--series)"/>`)).join("");
+  s += `<path d="${path(P("avg7"))}" fill="none" stroke="var(--series)" stroke-width="2.2"/>`;
+  s += `<path d="${path(P("fc"))}" fill="none" stroke="var(--contrast)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  s += `<line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--ink-muted)" stroke-width="1" visibility="hidden"/>`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hit" style="cursor:pointer"/></svg>`;
+  el.innerHTML = s + lg;
+  const svg = el.firstChild, hit = svg.querySelector(".hit"), cur = svg.querySelector(".cur");
+  const idx = (e) => { const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W; return Math.max(0, Math.min(rows.length - 1, Math.round(((px - L) / (W - L - R)) * (rows.length - 1)))); };
+  hit.addEventListener("pointermove", (e) => {
+    const i = idx(e), r = rows[i]; cur.setAttribute("x1", x(i)); cur.setAttribute("x2", x(i)); cur.setAttribute("visibility", "visible");
+    const u = unitOf(key) ? " " + esc(unitOf(key)) : "";
+    let h = `<b>${dow(r.day)} ${fmtDay(r.day, true)}</b>`;
+    if (r.value != null) h += `<br>${esc(nameOf(key))}: <b>${fmt(key, r.value)}${u}</b>`;
+    if (r.avg7 != null) h += `<br>7-day average: ${fmt(key, r.avg7)}${u}`;
+    if (r.band_lo != null) h += `<br>Normal range: ${fmt(key, r.band_lo)} to ${fmt(key, r.band_hi)}`;
+    if (r.cmp != null) h += `<br>Same days last year: ${fmt(key, r.cmp)}`;
+    if (r.fc != null && r.value == null) h += `<br>Forecast: ${fmt(key, r.fc)}${r.lo80 != null ? ` (80%: ${fmt(key, r.lo80)} to ${fmt(key, r.hi80)})` : ""}`;
+    const here = mk.filter((m) => i >= m.i0 && i <= m.i1);
+    if (here.length) h += `<br>${here.map((m) => `<span style="opacity:.8">▍${esc(m.label)}${m.note ? `: ${esc(m.note)}` : ""}</span>`).join("<br>")}`;
+    if (r.value != null) h += `<br><span style="opacity:.7">Click for the whole day</span>`;
+    showTip(e, h);
+  });
+  hit.addEventListener("pointerleave", () => { hideTip(); cur.setAttribute("visibility", "hidden"); });
+  hit.addEventListener("click", (e) => { const r = rows[idx(e)]; if (r.value != null) openDay(r.day); });
+}
+
+// Timeline marks: plan phases, test weeks and deloads; injuries and illness; life events; Oura tags.
+const MGROUP = { plan: ["phase", "test", "deload", "taper", "intro"], health: ["illness", "injury"], life: ["life", "context"], oura: ["oura"] };
+const MNAME = { plan: "Training plan (phases, test weeks, deloads)", health: "Injuries and illness", life: "Life events (travel, illness at home, late nights)", oura: "Oura app tags" };
+const MSTYLE = {
+  phase: { strip: "top" }, test: { fill: "var(--caution)", op: 0.16 }, deload: { fill: "var(--go)", op: 0.12 }, taper: { fill: "var(--go)", op: 0.12 }, intro: { fill: "var(--line-strong)", op: 0.18, noLabel: true },
+  illness: { fill: "var(--contrast)", op: 0.1, y: "bottom" }, injury: { fill: "var(--contrast)", op: 0.1, y: "bottom" }, life: { fill: "var(--series2)", op: 0.1, y: "bottom" }, context: { fill: "var(--series2)", op: 0.1, y: "bottom" }, oura: { strip: "tick" },
+};
+const marksOn = () => Object.entries(S.marks).filter(([, on]) => on).flatMap(([g]) => MGROUP[g] || []);
+function chartMarks(rows) {
+  if (!rows.length || !MARKS.length) return [];
+  const kinds = marksOn(), d0 = rows[0].day, d1 = rows[rows.length - 1].day, out = [];
+  for (const m of MARKS) {
+    if (!kinds.includes(m.kind) || m.to < d0 || m.from > d1) continue;
+    let i0 = rows.findIndex((r) => r.day >= m.from), i1 = -1;
+    for (let i = rows.length - 1; i >= 0; i--) if (rows[i].day <= m.to) { i1 = i; break; }
+    if (i0 < 0 || i1 < i0) continue;
+    out.push({ ...m, i0, i1 });
+  }
+  return out.sort((a, b) => (a.kind === "phase" ? -1 : 0) - (b.kind === "phase" ? -1 : 0));
+}
+function marksPicker() {
+  modal(`<h3>Marks on time charts</h3><p class="hint">Shaded spans on trend and forecast charts, so you can see why a line moved. Hover a chart to read them.</p>
+    ${Object.entries(MNAME).map(([k, n]) => `<label style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px"><input type="checkbox" data-mk="${k}" ${S.marks[k] ? "checked" : ""}>${esc(n)}</label>`).join("")}
+    <div class="btns"><button class="btn" id="mkok">Done</button></div>`, (m, close) => {
+    $("#mkok", m).onclick = () => { m.querySelectorAll("[data-mk]").forEach((c) => (S.marks[c.dataset.mk] = c.checked)); save(); close(); render(); };
+  });
+}
+
+function sparkline(el, rows) {
+  const W = Math.max(160, el.clientWidth || 200), H = 34;
+  const vals = rows.flatMap((r) => [r.value, r.band_lo, r.band_hi]).filter((v) => v != null).map(Number);
+  if (!vals.length) { el.innerHTML = ""; return; }
+  let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi += 1; lo -= 1; }
+  const x = scale(0, rows.length - 1, 1, W - 1), y = scale(lo, hi, H - 2, 2);
+  const P = (k) => rows.map((r, i) => (r[k] == null ? null : [x(i), y(+r[k])]));
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true"><path d="${area(P("band_lo"), P("band_hi"))}" fill="var(--band)"/><path d="${path(P("value"))}" fill="none" stroke="var(--series)" stroke-width="1.6"/></svg>`;
+}
+
+function scatterChart(el, rows, xk, yk, o = {}) {
+  if (!rows.length) { el.innerHTML = `<p class="note">No paired days in this range.</p>`; return; }
+  const lg = legendHtml([[LG.dot("var(--series)"), "Each day"], rows.some((r) => r.tagged) && [LG.dot("var(--series)", true), "Tagged day"], [LG.line("var(--contrast)", 2), `Typical ${nameOf(yk)}`]]);
+  const W = Math.max(280, el.clientWidth || 500), H = Math.max(120, (o.h || 200) - legendH(el, lg)), L = 56, R = 8, T = 8, B = 32;
+  const xs = rows.map((r) => +r.x), ys = rows.map((r) => +r.y);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = (x1 - x0) * 0.05 || 1, py = (y1 - y0) * 0.08 || 1; x0 -= px; x1 += px; y0 -= py; y1 += py;
+  const x = scale(x0, x1, L, W - R), y = scale(y0, y1, H - B, T);
+  // Typical Y at each X: the median of the nearest days, from the lowest X to the highest (no straight-line fit implied).
+  const pts = rows.map((r) => [+r.x, +r.y]), k = Math.max(7, Math.round(pts.length / 6)), med = [];
+  const xa = Math.min(...xs), xb = Math.max(...xs), G = 40;
+  for (let g = 0; g <= G; g++) {
+    const gx = xa + ((xb - xa) * g) / G;
+    const near = pts.slice().sort((a, b) => Math.abs(a[0] - gx) - Math.abs(b[0] - gx)).slice(0, k).map((p) => p[1]).sort((a, b) => a - b);
+    const m = near.length % 2 ? near[(near.length - 1) / 2] : (near[near.length / 2 - 1] + near[near.length / 2]) / 2;
+    med.push([x(gx), y(m)]);
+  }
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(nameOf(xk))} against ${esc(nameOf(yk))}">`;
+  s += niceTicks(y0, y1, Math.max(2, Math.round(H / 55))).map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text class="axis" x="${L - 4}" y="${y(t) + 3}" text-anchor="end">${esc(fmt(yk, t, { dec: 0 }))}</text>`).join("");
+  s += niceTicks(x0, x1, 5).map((t) => `<text class="axis" x="${x(t)}" y="${H - 18}" text-anchor="middle">${esc(fmt(xk, t, { dec: Math.abs(x1 - x0) < 5 ? 1 : 0 }))}</text>`).join("");
+  s += `<text class="axis" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${esc(axisName(xk))}${o.lag ? `, the day before ${esc(nameOf(yk))}` : ""}</text>` + yTitle(yk, T, H - B);
+  s += rows.map((r, i) => `<circle data-i="${i}" cx="${x(+r.x).toFixed(1)}" cy="${y(+r.y).toFixed(1)}" r="3.2" fill="${r.tagged ? "none" : "var(--series)"}" stroke="var(--series)" stroke-width="1" fill-opacity=".5" style="cursor:pointer"/>`).join("");
+  s += `<path d="${path(med)}" fill="none" stroke="var(--contrast)" stroke-width="2"/></svg>`;
+  el.innerHTML = s + lg;
+  el.firstChild.addEventListener("pointermove", (e) => {
+    const c = e.target.closest("circle"); if (!c) return hideTip(); const r = rows[+c.dataset.i];
+    showTip(e, `<b>${dow(r.day)} ${fmtDay(r.day, true)}</b><br>${esc(nameOf(xk))}: ${fmt(xk, r.x)}<br>${esc(nameOf(yk))}${o.lag ? ` (${o.lag} day${o.lag > 1 ? "s" : ""} later)` : ""}: ${fmt(yk, r.y)}${r.tagged ? "<br>Tagged day (open circle)" : ""}`);
+  });
+  el.firstChild.addEventListener("pointerleave", hideTip);
+  el.firstChild.addEventListener("click", (e) => { const c = e.target.closest("circle"); if (c) openDay(addDays(rows[+c.dataset.i].day, o.lag || 0)); });
+}
+
+
+function rankList(el, rows, n = 8) {
+  const top = rows.filter((r) => r.rho != null && r.verdict !== "too early to say").sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho)).slice(0, n);
+  if (!top.length) { el.innerHTML = `<p class="note">Not enough days yet.</p>`; return; }
+  el.innerHTML = `<div class="rank"><span class="kick">Metric</span><span class="kick" style="display:flex;justify-content:space-between"><span>−1</span><span>0</span><span>+1</span></span><span class="kick" style="text-align:right">Corr.</span>${top.map((r) => {
+    const w = Math.min(50, Math.abs(r.rho) * 50), sig = r.verdict === "strict" || r.verdict === "possible", left = r.rho < 0 ? 50 - w : 50;
+    return `<span class="lbl" title="${esc(r.name)}: correlation ${(+r.rho).toFixed(2)} (${strength(+r.rho)} link), strongest ${lagWords(r.best_lag)}, ${r.n} days; ${esc(trust(r.verdict))}">${esc(r.name)}${r.best_lag ? ` <span class="kick">day before</span>` : ""}</span><span class="rb"><i style="left:${left}%;width:${w}%;background:${sig ? "var(--series)" : "var(--line-strong)"}"></i><i style="left:50%;width:1px;background:var(--line-strong)"></i></span><span class="n">${r.rho > 0 ? "+" : "−"}${Math.abs(r.rho).toFixed(2)}</span>`;
+  }).join("")}</div>`;
+}
+
+/** Correlation grid: rows = [{x, y, rho, n, q, verdict}] for every pair. */
+function matrixChart(el, metrics, pairs) {
+  const get = (a, b) => pairs.find((p) => (p.x === a && p.y === b) || (p.x === b && p.y === a));
+  const n = metrics.length;
+  let h = `<div class="mx" style="grid-template-columns:minmax(70px,130px) repeat(${n},minmax(0,1fr))"><span></span>${metrics.map((m) => `<span class="h" style="text-align:center" title="${esc(nameOf(m))}">${esc(nameOf(m))}</span>`).join("")}`;
+  for (const a of metrics) {
+    h += `<span class="h" title="${esc(nameOf(a))}">${esc(nameOf(a))}</span>`;
+    for (const b of metrics) {
+      if (a === b) { h += `<span class="c" style="background:var(--sunk);color:var(--ink-muted);cursor:default">1</span>`; continue; }
+      const p = get(a, b);
+      if (!p || p.rho == null) { h += `<span class="c" style="cursor:default">–</span>`; continue; }
+      const rho = +p.rho, sig = p.verdict === "strict" || p.verdict === "possible", al = Math.min(1, Math.abs(rho) * 1.6);
+      const bg = rho >= 0 ? `color-mix(in srgb, var(--series) ${Math.round(al * 70)}%, transparent)` : `color-mix(in srgb, var(--contrast) ${Math.round(al * 80)}%, transparent)`;
+      const fg = al > 0.55 ? (rho >= 0 ? "var(--page)" : "#fff") : "var(--ink)";
+      h += `<span class="c ${sig ? "" : "ns"}" data-a="mxopen:${esc(a)},${esc(b)}" style="background:${bg};color:${fg}" title="${esc(nameOf(a))} and ${esc(nameOf(b))}: correlation ${rho.toFixed(2)}, ${strength(rho)} link, ${p.n} days; ${esc(trust(p.verdict))}. Click to explore.">${rho > 0 ? "+" : rho < 0 ? "−" : ""}${Math.abs(rho).toFixed(2)}</span>`;
+    }
+  }
+  el.innerHTML = h + `</div>` + legendHtml([[LG.box("var(--contrast)", 0.8), "Move opposite (−1)"], [LG.box("transparent", 1, true), "No link (0)"], [LG.box("var(--series)", 0.7), "Move together (+1)"], ["<b>.42</b>", "Passes the chance check"], ["<i>.12</i>", "Could be chance"]]);
+}
+
+// Dose-response: Y (vs its usual) across five bands of X. res = dash_link.
+const isMorning = (k) => ["Sleep", "Recovery"].includes((CATM[k] || {}).grp) && k !== "nap_min";
+const AMOUNT = ["min", "h", "steps", "kcal", "mi", "sets", "lb", "km", "m", "sessions", "reps", "cal"];
+const moreWord = (k, hi = true) => (CLOCK.includes(k) ? (hi ? "later" : "earlier") : AMOUNT.includes((CATM[k] || {}).unit) ? (hi ? "more" : "less") : (hi ? "higher" : "lower"));
+function linkWhen(x, y, lag) {
+  const mx = isMorning(x), my = isMorning(y);
+  if (lag === 7) return { x: "over the past 7 days, vs the month before", y: mx && !my ? "that day" : my ? "the next night" : "the next day" };
+  if (lag === 0) return { x: mx ? (my ? "that night" : "the night before") : "that day", y: mx && !my ? "the day after" : "the same day" };
+  return { x: mx ? "the night before" : "the day before", y: my ? (mx ? "the next night" : "that night") : "the next day" };
+}
+const xBand = (res, xk, v) => (res.x_vs === "month" ? fmtChange(xk, v) : fmt(xk, v));
+function linkLabel(res, xk, b) {
+  if (res.mode === "any" && b.bin === 0) return "None";
+  if (+b.x_lo === +b.x_hi) return xBand(res, xk, b.x_lo);
+  return `${xBand(res, xk, b.x_lo)} to ${xBand(res, xk, b.x_hi)}`;
+}
+function linkWords(res, xk, yk, lag) {
+  const B = res?.bins || []; if (B.length < 2) return { head: "", body: "Not enough paired days yet." };
+  const lo = B[0], hi = B[B.length - 1], d = +hi.y_med - +lo.y_med, w = linkWhen(xk, yk, lag);
+  const hb = CATM[yk]?.higher_better, good = hb == null || d === 0 ? "" : (d > 0) === hb ? " (the better direction)" : " (the worse direction)";
+  const hiTxt = res.mode === "any" ? `days with any ${nameOf(xk)}` : lag === 7 ? `the weeks with the most ${nameOf(xk)} vs the month before` : `the top fifth of ${nameOf(xk)}`;
+  const loTxt = res.mode === "any" ? "days with none" : lag === 7 ? "the weeks with the least" : "the bottom fifth";
+  const head = `${moreWord(xk)[0].toUpperCase() + moreWord(xk).slice(1)} ${nameOf(xk)}${lag === 7 ? " over a week (vs the month before)" : ""} → ${moreWord(yk, d >= 0)} ${nameOf(yk)} ${w.y}`;
+  const iqr = B.reduce((a, b) => a + Math.abs(+b.y_q3 - +b.y_q1), 0) / B.length, tiny = Math.abs(d) < 0.1 * iqr;
+  const body = `After ${esc(hiTxt)}, ${esc(nameOf(yk))} ${esc(w.y)} ran <b>${esc(fmtChange(yk, +hi.y_med))}</b> vs your usual; after ${esc(loTxt)}, <b>${esc(fmtChange(yk, +lo.y_med))}</b>. ${tiny ? "Hardly any gap compared with how much it varies day to day." : `A gap of ${esc(fmtChange(yk, d).replace(/^[+−±]/, ""))}${good}.`}${res.y_typ != null ? ` Your typical ${esc(nameOf(yk))} is ${esc(fmt(yk, res.y_typ))}${unitOf(yk) ? " " + esc(unitOf(yk)) : ""}.` : ""}`;
+  return { head, body };
+}
+function linkChart(el, res, xk, yk, lag, o = {}) {
+  const B = res?.bins || [];
+  if (B.length < 2) { el.innerHTML = `<p class="note">Not enough paired days in this range.</p>`; return; }
+  const hb = CATM[yk]?.higher_better, meds = B.map((b) => +b.y_med);
+  const lg = legendHtml([
+    hb == null ? [LG.box("var(--series)", 0.85), `${nameOf(yk)} vs usual (median)`] : meds.some((m) => m !== 0 && (m > 0) === hb) && [LG.box("var(--series)", 0.85), "Better than usual"],
+    hb != null && meds.some((m) => m !== 0 && (m > 0) !== hb) && [LG.box("var(--contrast)", 0.85), "Worse than usual"],
+    [LG.vline("var(--line-strong)"), "Middle half of days"], [LG.line("var(--ink-muted)", 1.2), "Your usual"]]);
+  const W = Math.max(280, el.clientWidth || 500), H = Math.max(140, (o.h || 220) - legendH(el, lg)), L = 56, R = 8, T = 10, Bm = 46;
+  const vals = B.flatMap((b) => [+b.y_q1, +b.y_q3, +b.y_med]).concat([0]);
+  let y0 = Math.min(...vals), y1 = Math.max(...vals); const pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad;
+  const y = scale(y0, y1, H - Bm, T), bw = (W - L - R) / B.length, cx = (i) => L + bw * (i + 0.5);
+  const dec = Math.abs(y1 - y0) < 5 ? 1 : 0;
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(nameOf(yk))} across bands of ${esc(nameOf(xk))}">`;
+  s += niceTicks(y0, y1, Math.max(2, Math.round(H / 55))).map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text class="axis" x="${L - 4}" y="${y(t) + 3}" text-anchor="end">${esc(t === 0 ? "usual" : fmtChange(yk, t).replace(/ (min|h)$/, "").replace(/\s.*$/, ""))}</text>`).join("");
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink-muted)" stroke-width="1.2"/>`;
+  B.forEach((b, i) => {
+    const m = +b.y_med, top = Math.min(y(m), y(0)), h = Math.max(1.5, Math.abs(y(m) - y(0))), bwid = Math.min(64, bw * 0.56);
+    const hb = CATM[yk]?.higher_better, col = hb == null || m === 0 ? "var(--series)" : (m > 0) === hb ? "var(--series)" : "var(--contrast)";
+    s += `<g data-i="${i}" style="cursor:default"><rect x="${cx(i) - bw / 2}" y="${T}" width="${bw}" height="${H - Bm - T}" fill="transparent"/>`;
+    s += `<line x1="${cx(i)}" x2="${cx(i)}" y1="${y(+b.y_q1)}" y2="${y(+b.y_q3)}" stroke="var(--line-strong)" stroke-width="2"/>`;
+    s += `<rect x="${cx(i) - bwid / 2}" y="${top}" width="${bwid}" height="${h}" fill="${col}" opacity=".85"/></g>`;
+    const lab = linkLabel(res, xk, b);
+    s += `<text class="axis" x="${cx(i)}" y="${H - Bm + 13}" text-anchor="middle">${esc(lab.length > 22 && bw < 110 ? lab.replace(/ to /, "–") : lab)}</text><text class="axis" x="${cx(i)}" y="${H - Bm + 25}" text-anchor="middle" opacity=".7">${b.n} days</text>`;
+  });
+  s += `<text class="axis" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${esc(axisName(xk))}, ${esc(linkWhen(xk, yk, lag).x)}</text>`;
+  s += `<text class="axis" transform="translate(11 ${(T + H - Bm) / 2}) rotate(-90)" text-anchor="middle">${esc(nameOf(yk))} vs usual</text></svg>`;
+  el.innerHTML = s + lg;
+  el.firstChild.addEventListener("pointermove", (e) => {
+    const g = e.target.closest("g[data-i]"); if (!g) return hideTip(); const b = B[+g.dataset.i];
+    showTip(e, `<b>${esc(nameOf(xk))}: ${esc(linkLabel(res, xk, b))}</b>${res.x_vs === "month" ? " (7-day average vs the month before)" : ""}<br>${b.n} days<br>${esc(nameOf(yk))} ${esc(linkWhen(xk, yk, lag).y)}: <b>${esc(fmtChange(yk, +b.y_med))}</b> vs usual<br>Middle half of days: ${esc(fmtChange(yk, +b.y_q1))} to ${esc(fmtChange(yk, +b.y_q3))}${b.y_raw != null ? `<br>Typical value: ${esc(fmt(yk, b.y_raw))}` : ""}`);
+  });
+  el.firstChild.addEventListener("pointerleave", hideTip);
+}
+
+// ============================================================ widgets
+const KIND = { trend: "Trend", forecast: "Forecast", scatter: "Scatter (X vs Y)", link: "Dose-response (Y across bands of X)", rank: "What moves a metric", matrix: "Correlation grid (−1 to +1)", before_after: "Before vs after", note: "Note" };
+const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const isCustom = () => S.range === "Custom" && S.from && S.to;
+// Links between metrics need at least 30 days to be told apart from chance, so correlation charts never use fewer.
+const corrDays = () => Math.max(30, rangeDays());
+const shortNote = () => (rangeDays() < 30 ? `<span class="hint" style="display:block">${esc(S.range)} is too short to judge a link, so this uses the last 30 days.</span>` : "");
+const rangeDays = () => (isCustom() ? Math.max(14, Math.min(1100, dayDiff(S.from, S.to) + 1)) : RANGES[S.range] || 90);
+const rangeEnd = () => (isCustom() ? S.to : null);
+const withEnd = (p) => { const e = rangeEnd(); if (e) p.end = e; return p; };
+const rangeLabel = () => (isCustom() ? `${fmtDay(S.from, true)} to ${fmtDay(S.to, true)}` : S.range === "All" ? "all history" : `last ${rangeDays()} days`);
+
+// ---------------------------------------------------------------- plain-English reading
+const up = (k) => (CLOCK.includes(k) ? "later" : "higher"), down = (k) => (CLOCK.includes(k) ? "earlier" : "lower");
+const lagWords = (lag) => (lag === 0 ? "the same day" : lag === 1 ? "the next day" : `${lag} days later`);
+function strength(rho) { const a = Math.abs(rho); return a < 0.1 ? "no real" : a < 0.3 ? "a weak" : a < 0.5 ? "a moderate" : "a strong"; }
+function trust(v) { return { strict: "solid: very unlikely to be chance", possible: "probably real, but small", "no link": "could easily be chance", "too early to say": "too few days to say yet" }[v] || v || ""; }
+/** One sentence on what a correlation means for this athlete. */
+function linkSentence(x, y, r, lag) {
+  if (!r || r.rho == null) return "Not enough paired days yet.";
+  const rho = +r.rho, s = strength(rho);
+  if (s === "no real") return `<b>No real link</b> between ${esc(nameOf(x))} and ${esc(nameOf(y))} ${lagWords(lag)} (correlation ${rho.toFixed(2)}, ${r.n} days).`;
+  const hb = CATM[y]?.higher_better, yUp = rho > 0;
+  const good = hb == null ? "" : ` That's ${yUp === hb ? "<b>better</b>" : "<b>worse</b>"} ${esc(nameOf(y))} for you.`;
+  return `<b>${s[0].toUpperCase() + s.slice(1)} ${rho > 0 ? "positive" : "negative"} link</b> (correlation ${rho > 0 ? "+" : "−"}${Math.abs(rho).toFixed(2)}): when ${esc(nameOf(x))} is ${up(x)}, ${esc(nameOf(y))} ${lagWords(lag)} tends to be ${yUp ? up(y) : down(y)}.${good} Based on ${r.n} days; ${trust(r.verdict)}.`;
+}
+/** The -1 to +1 scale with a marker. */
+function rhoScale(rho) {
+  if (rho == null) return "";
+  const x = ((Math.max(-1, Math.min(1, +rho)) + 1) / 2) * 100;
+  return `<div class="rs" title="Correlation ${(+rho).toFixed(2)} on a scale from −1 to +1"><div class="tr"><span class="mk" style="left:${x}%"></span></div><div class="lb"><span>−1 move opposite</span><span>0 no link</span><span>+1 move together</span></div></div>`;
+}
+function normalWords(z, hb) {
+  if (z == null || Number.isNaN(+z)) return "";
+  const a = Math.abs(z), side = z > 0 ? "above" : "below";
+  const w = a < 0.5 ? "right at your normal" : a < 1 ? `a bit ${side} normal` : a < 2 ? `well ${side} normal` : `far ${side} normal (unusual)`;
+  return w;
+}
+const STATS = { avg7: "7-day average", avg28: "28-day average", sum7: "7-day total", sum28: "28-day total", latest: "Latest day" };
+const CMPS = { normal90: "vs 90-day normal", lastyear: "vs same time last year" };
+
+async function renderKpi(el, w) {
+  const s = w.spec, key = s.metric;
+  el.innerHTML = `<div class="kick">${esc(w.title)}</div><div class="skel" style="min-height:52px"></div>`;
+  try {
+    const [k, tr] = await Promise.all([q("kpi", withEnd({ metric: key, stat: s.stat, compare: s.compare })), q("trend", withEnd({ metric: key, days: rangeDays() }))]);
+    const r = k[0] || {};
+    let v = r.verdict || "too early to say";
+    if (s.higher_better !== undefined && CATM[key] && s.higher_better !== CATM[key].higher_better) {
+      v = s.higher_better == null ? ({ better: r.z > 0 ? "high" : "low", worse: r.z > 0 ? "high" : "low" })[v] || v : ({ better: "worse", worse: "better", high: s.higher_better ? "better" : "worse", low: s.higher_better ? "worse" : "better" })[v] || v;
+    }
+    const cls = v === "better" ? "good" : v === "worse" ? "bad" : "flat", u = unitOf(key);
+    const pct = r.change_pct != null && CATM[key]?.unit !== "h" && !CLOCK.includes(key) ? ` (${r.change_pct > 0 ? "+" : ""}${(+r.change_pct).toFixed(1)}%)` : "";
+    el.innerHTML = `<div class="kick">${esc(w.title)}</div>
+      <div class="big">${fmt(key, r.value)}${u ? `<small>${esc(u)}</small>` : ""}</div>
+      <div class="delta">${r.base != null && r.value != null ? `${esc(fmtChange(key, r.value - r.base))} ${s.compare === "lastyear" ? "vs last year" : "vs normal"}${pct}` : "No comparison yet"}</div>
+      <div class="spark"></div><div class="vd ${cls}">${esc(normalWords(r.z) || v)}${normalWords(r.z) && v !== "too early to say" && cls !== "flat" ? ` · ${esc(v)}` : ""}</div>`;
+    el.closest(".w").title = `${nameOf(key)}: ${STATS[s.stat]} ${CMPS[s.compare]}. ${r.n ?? 0} days in the window, ${r.base_n ?? 0} in the comparison.`;
+    sparkline($(".spark", el), tr);
+  } catch (e) { el.innerHTML = `<div class="kick">${esc(w.title)}</div><p class="err">${esc(e.message)}</p>`; }
+}
+
+async function renderChart(el, w, big) {
+  const s = w.spec;
+  el.innerHTML = `<div class="skel" style="flex:1"></div>`;
+  const plot = document.createElement("div"); plot.style.cssText = "flex:1;min-height:0";
+  // "How to read" notes stay behind ⓘ on a dashboard (the plain-English line is always shown); full screen shows them.
+  const finish = (noteHtml) => { if (noteHtml && (big || S.how.has(w.id))) el.insertAdjacentHTML("beforeend", `<p class="note">${noteHtml}</p>`); };
+  const insight = (html) => { if (html) el.insertAdjacentHTML("afterbegin", `<div class="ins">${html}</div>`); };
+  const mount = () => { el.innerHTML = ""; el.appendChild(plot); };
+  const hOf = () => (isPhone() && !big ? 200 : boxH(plot, 200));
+  try {
+    if (w.kind === "trend") {
+      const days = rangeDays();
+      const [rows, prev] = await Promise.all([q("trend", withEnd({ metric: s.metric, days })), S.cmp && LAST_DAY ? q("trend", { metric: s.metric, days, end: addDays(rangeEnd() || LAST_DAY, -364) }) : Promise.resolve([])]);
+      if (prev.length) { const m = new Map(prev.map((r) => [addDays(r.day, 364), r.avg7 ?? r.value])); rows.forEach((r) => (r.cmp = m.get(r.day) ?? null)); }
+      if (s.avg7 === false) rows.forEach((r) => (r.avg7 = null));
+      const note = `Dots are days, the thick line the 7-day average, the grey band the normal range (mean ± 1 SD of the 90 days before each day).${S.cmp ? " Dashed: the same days last year." : ""}`;
+      mount(); insight(trendWords(s.metric, rows)); finish(note); timeChart(plot, rows, s.metric, { h: hOf(), cmp: S.cmp });
+    } else if (w.kind === "forecast") {
+      const rows = await q("forecast", { metric: s.metric, horizon: s.horizon, days: Math.max(30, Math.min(1100, rangeDays())) });
+      if (!rows.length || rows[0].n < 30) { el.innerHTML = `<p class="note">A forecast needs 30 days of data.</p>`; return; }
+      const hist = rows.filter((r) => !r.is_forecast).length;
+      const tr = await q("trend", { metric: s.metric, days: hist });
+      const band = new Map(tr.map((r) => [r.day, r]));
+      const data = rows.map((r) => ({ day: r.day, value: r.is_forecast ? null : r.actual, avg7: band.get(r.day)?.avg7 ?? null, band_lo: band.get(r.day)?.band_lo ?? null, band_hi: band.get(r.day)?.band_hi ?? null, fc: r.is_forecast ? r.fitted : null, lo80: r.is_forecast ? r.lo80 : null, hi80: r.is_forecast ? r.hi80 : null }));
+      const li = data.findIndex((r) => r.fc != null); if (li > 0) data[li - 1].fc = data[li - 1].avg7 ?? data[li - 1].value;
+      const fcs = data.filter((r) => r.fc != null && r.value == null), lastF = fcs[fcs.length - 1], firstF = fcs[0];
+      const perWk = fcs.length > 1 ? ((lastF.fc - firstF.fc) / (fcs.length - 1)) * 7 : 0, u = unitOf(s.metric) ? " " + esc(unitOf(s.metric)) : "";
+      const flat = Math.abs(perWk) < 0.05 * Math.abs(lastF?.fc || 1) / 4;
+      mount(); insight(lastF ? `If the recent trend holds, ${esc(nameOf(s.metric))} will be about <b>${fmt(s.metric, lastF.fc)}${u}</b> by ${dow(lastF.day)} ${fmtDay(lastF.day)}; likely between ${fmt(s.metric, lastF.lo80)} and ${fmt(s.metric, lastF.hi80)}. The trend is ${flat ? "about flat" : `${perWk > 0 ? "rising" : "falling"} about ${esc(fmtChange(s.metric, Math.abs(perWk)).replace(/^[+−±]/, ""))} a week`}.` : "");
+      finish(`Red dashed: trend forecast for ${s.horizon} days, shaded red its 80% range. It extends the recent trend; it can't see what's coming (illness, travel, a training block).`); timeChart(plot, data, s.metric, { h: hOf() });
+    } else if (w.kind === "scatter") {
+      const days = corrDays();
+      const [rows, c] = await Promise.all([q("pairs", withEnd({ x: s.x, y: s.y, lag: s.lag, days })), q("corr", withEnd({ x: s.x, y: s.y, days: Math.max(30, days), lag: s.lag, detrend: false }))]);
+      const r = c[0];
+      mount(); insight(linkSentence(s.x, s.y, r, s.lag) + rhoScale(r?.rho) + shortNote());
+      finish(`Each dot is a day. Red line: your typical ${esc(nameOf(s.y))} at each level of ${esc(nameOf(s.x))}. Open circles: tagged days (illness, travel and the like). ${rangeDays() < 30 ? "Last 30 days" : rangeLabel()}.`);
+      scatterChart(plot, rows, s.x, s.y, { h: hOf(), lag: s.lag });
+    } else if (w.kind === "link") {
+      const res = await q("link", { spec: withEnd({ x: s.x, y: s.y, lag: s.lag ?? 1, days: corrDays() }) });
+      const wd = linkWords(res, s.x, s.y, s.lag ?? 1);
+      mount(); insight(`${wd.body}${res?.rho != null ? ` ${rhoScale(+res.rho).replace(/^<br>/, "")}` : ""}${shortNote()}`);
+      finish(`Bars: your median ${esc(nameOf(s.y))} in each band, as a difference from its usual (the average of the 28 days before), so slow seasonal drift can't fake a pattern. Grey lines: the middle half of days. ${s.lag === 7 ? "X is the 7-day average compared with the 4 weeks before it. " : ""}${rangeDays() < 30 ? "Last 30 days" : rangeLabel()}. A link, not proof of cause.`);
+      linkChart(plot, res, s.x, s.y, s.lag ?? 1, { h: hOf() });
+    } else if (w.kind === "rank") {
+      const rows = await q("rank", withEnd({ target: s.target, days: corrDays(), detrend: s.detrend, max_lag: Math.min(1, s.max_lag ?? 1), groups: s.groups || null }));
+      const sig = rows.filter((r) => r.rho != null && (r.verdict === "strict" || r.verdict === "possible")).sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho)).slice(0, 3);
+      mount(); insight(sig.length ? `What goes with ${up(s.target)} ${esc(nameOf(s.target))}: ${sig.map((r) => `<b>${r.rho > 0 ? up(r.metric) : down(r.metric)} ${esc(r.name)}</b>${r.best_lag ? " (the day before)" : ""}`).join(", ")}. Links, not proof of cause.${shortNote()}` : `Nothing passes the chance check for ${esc(nameOf(s.target))} in this window.${shortNote()}`);
+      finish(`Bars run from −1 (moves opposite) through 0 (no link) to +1 (moves together); dark bars pass the chance check. Each metric is checked on the same day and the day before; ${rangeDays() < 30 ? "last 30 days" : rangeLabel()}${s.detrend ? ", seasonal drift taken out" : ""}.`);
+      rankList(plot, rows, big ? 25 : Math.max(3, Math.floor((plot.clientHeight || 160) / 22)));
+    } else if (w.kind === "before_after") {
+      const r = (await q("before_after", { metric: s.metric, tag: s.tag || null, split: s.split || null, days_each: s.days_each }))[0];
+      if (!r) { el.innerHTML = `<p class="note">No days to compare.</p>`; return; }
+      const u = unitOf(s.metric) ? " " + unitOf(s.metric) : "";
+      mount();
+      plot.innerHTML = `<table class="t"><tr><th></th><th class="r">Before</th><th class="r">After</th><th class="r">Change</th></tr>
+        <tr><td>Median</td><td class="r">${fmt(s.metric, r.median_before)}${esc(u)}</td><td class="r">${fmt(s.metric, r.median_after)}${esc(u)}</td><td class="r">${esc(fmtChange(s.metric, r.change))}</td></tr>
+        <tr><td>Days</td><td class="r">${r.n_before}</td><td class="r">${r.n_after}</td><td class="r">p ${r.p == null ? "–" : (+r.p).toFixed(3)}</td></tr></table>`;
+      const hb = CATM[s.metric]?.higher_better, ch = +r.change;
+      insight(r.change == null ? "" : `${s.tag ? `On and after “${esc(s.tag)}”` : `After ${fmtDay(s.split, true)}`}, your typical ${esc(nameOf(s.metric))} was <b>${fmt(s.metric, r.median_after)}${esc(u)}</b> vs ${fmt(s.metric, r.median_before)}${esc(u)} before (${esc(fmtChange(s.metric, ch))})${hb == null || ch === 0 ? "" : `, ${(ch > 0) === hb ? "better" : "worse"}`}. ${esc(trust(r.verdict))[0]?.toUpperCase() + esc(trust(r.verdict)).slice(1)}.`);
+      finish(`Medians of ${s.days_each} days each side (${esc(r.mode)}); p is the chance a gap this big shows up with no real change.`);
+    } else if (w.kind === "matrix") {
+      const ms = s.metrics, calls = [];
+      for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) calls.push(q("corr", withEnd({ x: ms[i], y: ms[j], days: corrDays(), lag: 0, detrend: s.detrend })).then((r) => ({ x: ms[i], y: ms[j], ...(r[0] || {}) })));
+      const pairs = await Promise.all(calls);
+      const ok = pairs.filter((p) => p.p != null).sort((a, b) => b.p - a.p); let minq = 1; // Benjamini-Hochberg across every pair in the grid
+      ok.forEach((p, k) => { minq = Math.min(minq, (p.p * ok.length) / (ok.length - k)); p.q = Math.min(1, minq); });
+      pairs.forEach((p) => (p.verdict = p.n == null || p.n < 30 ? "too early to say" : p.q < 0.05 && Math.abs(p.rho) >= 0.3 ? "strict" : p.q < 0.05 ? "possible" : "no link"));
+      const top = pairs.filter((p) => p.verdict === "strict" || p.verdict === "possible").sort((a, b) => Math.abs(b.rho) - Math.abs(a.rho)).slice(0, 2);
+      mount(); insight(top.length ? `Strongest: ${top.map((p) => `<b>${esc(nameOf(p.x))} and ${esc(nameOf(p.y))}</b> (${p.rho > 0 ? "+" : "−"}${Math.abs(p.rho).toFixed(2)}, ${strength(p.rho).replace(/^an? /, "")}: they move ${p.rho > 0 ? "together" : "opposite"})`).join("; ")}.${shortNote()}` : `No pair passes the chance check in this window.${shortNote()}`);
+      finish(`Same-day correlations from −1 (red: move opposite) through 0 (pale: no link) to +1 (dark: move together). Bold numbers pass the chance check. ${rangeDays() < 30 ? "Last 30 days" : rangeLabel()}${s.detrend ? ", seasonal drift taken out" : ""}. Click a cell to explore it.`);
+      matrixChart(plot, ms, pairs);
+    } else if (w.kind === "note") {
+      mount(); plot.innerHTML = `<p style="margin:0;white-space:pre-wrap;font-size:13px;color:var(--ink-body)">${esc(s.text)}</p>`;
+    }
+  } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+function trendWords(key, rows) {
+  const have = rows.filter((r) => r.avg7 != null); if (!have.length) return "";
+  const last = have[have.length - 1], prev = have.length > 28 ? have[have.length - 29] : have[0], u = unitOf(key) ? " " + esc(unitOf(key)) : "";
+  const hb = CATM[key]?.higher_better;
+  let where = "";
+  if (last.band_lo != null) {
+    const out = +last.avg7 > +last.band_hi ? "above" : +last.avg7 < +last.band_lo ? "below" : "";
+    where = out ? `, <b>${out} your normal range</b> (${fmt(key, last.band_lo)} to ${fmt(key, last.band_hi)})${hb == null ? "" : (out === "above") === hb ? ", which is good" : ", which is not ideal"}` : `, inside your normal range (${fmt(key, last.band_lo)} to ${fmt(key, last.band_hi)})`;
+  }
+  const d = +last.avg7 - +prev.avg7, wks = Math.max(1, Math.round(dayDiff(prev.day, last.day) / 7));
+  return `${esc(nameOf(key))}'s 7-day average is <b>${fmt(key, last.avg7)}${u}</b>${where}. ${Math.abs(d) < 1e-9 ? "Flat" : d > 0 ? "Up" : "Down"} ${esc(fmtChange(key, Math.abs(d)).replace(/^[+−±]/, ""))} over the last ${wks} week${wks === 1 ? "" : "s"}.`;
+}
+
+// ============================================================ workout cards, rehab, plan (Phase 6)
+// Cards: the week's sessions from weekly_plans (what Hevy gets) or the plan as written; feedback saves to card_feedback.
+const CW = {}, CWR = {}; // week start -> cards_week request / result
+let CYC = null;
+const mondayOf = (d) => addDays(d, -((new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7));
+const DAYN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const longDay = (d) => `${DAYN[new Date(d + "T12:00:00Z").getUTCDay()]}, ${fmtDay(d)}, ${d.slice(0, 4)}`;
+async function weekData(start, fresh) {
+  if (!CW[start] || fresh) CW[start] = q("cards_week", { start }).then((r) => (CWR[start] = r)).catch((e) => { delete CW[start]; throw e; });
+  return CW[start];
+}
+const cardDay = () => S.cday || todayLocal();
+const fbOf = (W, d) => (W?.feedback || []).find((f) => f.date === d) || null;
+const wkLabel = (n) => (n === 0 ? "Intro week" : `Week ${n}`);
+function pctHi(s) { return esc(s).replace(/~?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?%/, (m) => `<span class="pct">${m}</span>`); }
+function defVariant(c, fb) { if (!c.v?.gym) return "home"; if (fb?.variant === "gym" || fb?.variant === "home") return fb.variant; return c.loc === "Gym" ? "gym" : "home"; }
+function cardSec(s) { return `<div class="csec"><h4>${esc(s[0])}</h4>${s[2] ? `<p class="swhy">${esc(s[2])}</p>` : ""}${(s[1] || []).map((r) => `<div class="crow"><span class="l">${esc(r[0])}</span>${r[1] ? `<span class="v">${pctHi(r[1])}</span>` : ""}</div>`).join("")}</div>`; }
+function srcNote(c, W) {
+  if (c.src === "week") {
+    const st = W.plan?.status;
+    return `This week's plan${st === "pushed" || st === "approved" ? ", the version sent to Hevy" : ""}, including the Saturday review's changes.`;
+  }
+  return "The plan as written. The Saturday review writes the final version the week before.";
+}
+function cardHtml(c, W) {
+  const fb = fbOf(W, c.date), variant = S.cvar[c.date] || defVariant(c, fb), g = c.v?.gym, vv = variant === "gym" && g ? g : c.v.home, rest = c.loc === "Rest";
+  const alt = c.alt || "Gym";
+  return `<article class="ph ccard">
+    <div class="kick">Cycle 1 · ${esc(W.week ? (W.week.week === 0 ? "Intro week" : `Week ${W.week.week}`) : wkLabel(c.week))}${W.week?.phase ? " · " + esc(W.week.phase) : ""}</div>
+    <h2 class="ctitle">${esc(longDay(c.date))}</h2>
+    ${c.draft ? `<p class="cnote">Loads use pre-test estimates; the final card is written the week before, from your test results and feedback.</p>` : ""}
+    ${g ? `<div class="seg cseg" role="group" aria-label="Version"><button class="${variant === "home" ? "on" : ""}" data-a="cvar:home" aria-pressed="${variant === "home"}">Home version</button><button class="${variant === "gym" ? "on" : ""}" data-a="cvar:gym" aria-pressed="${variant === "gym"}">${esc(alt)} version</button></div>` : ""}
+    <div class="cmeta"><span class="pill">${rest ? "Rest day" : g ? (variant === "home" ? "Home" : esc(c.alt || "Gym")) : "Home"}</span>${vv?.min ? `<span class="pill n">About ${vv.min} min</span>` : ""}${c.loc === "Gym preferred" || c.loc === "Gym" ? `<span class="pill n">${c.loc === "Gym" ? "Gym only" : "Gym preferred"}</span>` : ""}</div>
+    <div><h3 class="sname">${esc(c.name)}</h3><p class="lead">${esc(c.purpose)}</p></div>
+    <div class="csec"><h4>Why this session</h4><p class="why">${esc(c.why)}</p></div>
+    ${(vv?.sections || []).map(cardSec).join("")}
+    <p class="hint">${esc(srcNote(c, W))}</p>
+  </article>`;
+}
+function fbChips(name, opts, sel) { return `<div class="fchips" role="group">${opts.map(([v, l]) => `<button class="chip ${String(sel) === String(v) ? "on" : ""}" data-a="fbc:${name}=${v}" aria-pressed="${String(sel) === String(v)}">${esc(l)}</button>`).join("")}</div>`; }
+const nums = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, a + i]);
+const FOODHINT = "Snack: something small, like a banana or rice cakes. Meal: a full plate.";
+function fbForm(c, W) {
+  const saved = fbOf(W, c.date), variant = S.cvar[c.date] || defVariant(c, saved);
+  let f = S.fbf[c.date];
+  if (!f) f = S.fbf[c.date] = saved ? { rpe: saved.rpe, eb: saved.energyBefore, ea: saved.energyAfter, flags: saved.bodyFlags || "none", region: saved.flagRegion || "", score: saved.flagScore ?? 0, food: saved.fed === "fed" ? saved.fedSize || "fed" : saved.fed, mealday: saved.lastMealDay, meal: saved.lastMealTime || "", loc: saved.location || "home", start: saved.startTime || "", notes: saved.notes || "" }
+    : { rpe: null, eb: null, ea: null, flags: "none", region: "", score: 0, food: null, mealday: null, meal: "", loc: variant === "gym" ? (c.alt === "Hotel" ? "hotel" : "gym") : "home", start: "", notes: "" };
+  return `<section class="ph fbk" id="fbk"><h3>Your feedback</h3>
+    ${saved ? `<p class="hint" style="margin:-4px 0 8px">Saved ${esc(new Date(saved.savedAt).toLocaleString("en-US", { timeZone: "__TIMEZONE__", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${saved.source && saved.source !== "hub" ? " from the " + esc(saved.source) : ""}. Saving again replaces it.</p>` : ""}
+    <span class="fl">Session RPE (1-10)</span>${fbChips("rpe", nums(1, 10), f.rpe)}
+    <span class="fl">Energy before (1-5)</span>${fbChips("eb", nums(1, 5), f.eb)}
+    <span class="fl">Energy after (1-5)</span>${fbChips("ea", nums(1, 5), f.ea)}
+    <span class="fl">Body flags</span>${fbChips("flags", [["none", "No body flags today"], ["add", "Add a flag"]], f.flags)}
+    <div class="frow" ${f.flags === "add" ? "" : "hidden"} id="flagbox"><input class="inp" data-fb="region" value="${esc(f.region)}" placeholder="Region, for example left hamstring" aria-label="Flag region" maxlength="80"><select class="inp" data-fb="score" aria-label="Flag score 0 to 10">${nums(0, 10).map(([v]) => `<option value="${v}" ${+f.score === v ? "selected" : ""}>${v} of 10</option>`).join("")}</select></div>
+    <span class="fl">Food before the session</span>${fbChips("food", [["fasted", "Fasted"], ["snack", "Snack"], ["meal", "Meal"]], f.food)}
+    <p class="hint" id="foodhint" style="margin:6px 0 0">${f.food === "fed" ? "Saved as fed. Pick Snack or Meal to add how much." : FOODHINT}</p>
+    <span class="fl">Last ate (snack or meal): day and time</span>${fbChips("mealday", [["today", "Today"], ["yesterday", "Yesterday"]], f.mealday)}
+    <input class="inp" type="time" data-fb="meal" value="${esc(f.meal)}" aria-label="Time you last ate" style="margin-top:6px">
+    <span class="fl">Location</span>${fbChips("loc", [["home", "Home"], ["gym", "Gym"], ["hotel", "Hotel"]], f.loc)}
+    <label class="fl" for="fbstart">Start time</label><input class="inp" id="fbstart" type="time" data-fb="start" value="${esc(f.start)}">
+    <label class="fl" for="fbnotes">Notes, optional (top sets welcome, e.g. 290 x5 @ 8)</label><textarea class="inp" id="fbnotes" rows="3" data-fb="notes" maxlength="2000" placeholder="What felt great or off">${esc(f.notes)}</textarea>
+    <div class="btns"><button class="btn" data-a="fbsave">Save feedback</button></div><p class="hint" id="fbst" role="status"></p>
+  </section>`;
+}
+async function saveFb() {
+  const d = cardDay(), W = await weekData(mondayOf(d)), c = W.cards.find((x) => x.date === d), f = S.fbf[d], st = $("#fbst");
+  if (!c || !f) return;
+  if (f.meal && !f.mealday) { st.className = "hint err"; st.textContent = "Pick Today or Yesterday for when you last ate, then save."; return; }
+  const fb = { cardId: c.id || c.date, date: c.date, variant: S.cvar[d] || defVariant(c, fbOf(W, d)), rpe: f.rpe ? +f.rpe : null, energyBefore: f.eb ? +f.eb : null, energyAfter: f.ea ? +f.ea : null,
+    bodyFlags: f.flags, flagRegion: f.flags === "add" ? f.region || null : null, flagScore: f.flags === "add" ? +f.score : null, fed: f.food ? (f.food === "fasted" ? "fasted" : "fed") : null, fedSize: f.food === "snack" || f.food === "meal" ? f.food : null,
+    lastMealTime: f.meal || null, lastMealDay: f.meal ? f.mealday : null, location: f.loc, startTime: f.start || null, notes: f.notes || null };
+  st.className = "hint"; st.textContent = "Saving…";
+  try {
+    await write("save_card", { fb });
+    await weekData(mondayOf(d), true);
+    if (cardDay() !== d || S.sec !== "cards") return;
+    st.className = "hint ok"; st.textContent = "✓ Saved to your training database";
+    const c2 = $(".col2"); if (c2) c2.innerHTML = list();
+  } catch (er) { st.className = "hint err"; st.textContent = `Not saved: ${er.message}. Try again in a moment.`; }
+}
+function weekHtml(W) {
+  const w = W.week, today = todayLocal();
+  return `<article class="ph ccard"><div class="kick">Cycle 1 · ${w ? esc(w.week === 0 ? "Intro week" : `Week ${w.week}`) + " · " + esc(w.phase) : "Outside the cycle"}</div>
+    <h2 class="ctitle">${esc(w?.range || `${fmtDay(W.start)} – ${fmtDay(addDays(W.start, 6), true)}`)}</h2>
+    ${w?.theme ? `<div class="csec"><h4>This week</h4><p class="lead">${esc(w.theme)}</p></div>` : ""}${w?.why ? `<div class="csec"><h4>Why this week</h4><p class="why">${esc(w.why)}</p></div>` : ""}
+    <div>${W.cards.map((x) => { const fb = fbOf(W, x.date), m = x.loc === "Rest" ? "Rest" : `${x.loc} · ${x.v?.home?.min ?? "?"} min`;
+      return `<button class="wday ${x.date === today ? "now" : ""}" data-a="cday:${x.date}"><b>${esc(dow(x.date))} ${esc(fmtDay(x.date))}</b><span>${esc(x.name)}<small>${esc(x.purpose)}</small></span><span class="m">${esc(m)}${fb ? `<small class="ok">✓ Feedback${fb.rpe ? " · RPE " + fb.rpe : ""}</small>` : ""}</span></button>`; }).join("") || `<p class="hint">No cards this week.</p>`}</div>
+    ${W.cards.some((c) => c.src === "week") ? `<p class="hint">${esc(srcNote(W.cards.find((c) => c.src === "week"), W))}</p>` : ""}</article>`;
+}
+async function renderCards(body) {
+  if (S.cview === "cycle") return renderPlan(body);
+  const d = cardDay(), start = mondayOf(d);
+  body.innerHTML = `<div class="skel" style="height:420px"></div>`;
+  let W;
+  try { W = await weekData(start); } catch (er) { body.innerHTML = `<p class="err">${esc(er.message)}</p>`; return; }
+  if (S.sec !== "cards" || cardDay() !== d) return;
+  const c2 = $(".col2"); if (c2) c2.innerHTML = list();
+  const chip = $(".hdr .chip.lead[data-a='pop:list']"); if (chip) chip.textContent = `${S.cview === "week" ? "Week" : `${dow(d)} ${fmtDay(d)}`} ▾`;
+  const step = S.cview === "week" ? 7 : 1, today = todayLocal();
+  const prevOk = !W.first || addDays(d, -step) >= mondayOf(W.first), nextOk = !W.last || addDays(d, step) <= addDays(mondayOf(W.last), 6);
+  const nav = `<div class="cnav"><button class="chip lead" data-a="cstep:-${step}" ${prevOk ? "" : "disabled"}>‹ ${S.cview === "week" ? "Prev week" : "Prev"}</button>${d === today && S.cview === "day" ? "" : `<button class="chip" data-a="ctoday">Today</button>`}<span class="grow"></span>
+    ${viewSeg()}
+    <button class="chip" data-a="cstep:${step}" ${nextOk ? "" : "disabled"}>${S.cview === "week" ? "Next week" : "Next"} ›</button></div>`;
+  if (S.cview === "week") { body.innerHTML = `<div class="cwrap">${nav}${weekHtml(W)}</div>`; return; }
+  const c = W.cards.find((x) => x.date === d);
+  if (!c) { body.innerHTML = `<div class="cwrap">${nav}<div class="ph"><h3>No card for ${esc(longDay(d))}</h3><p>Cycle 1 runs ${esc(fmtDay(W.first || ""))} to ${esc(fmtDay(W.last || "", true))}.</p></div></div>`; return; }
+  const rest = c.loc === "Rest";
+  body.innerHTML = `<div class="cwrap">${nav}<div class="cardg ${rest ? "rest" : ""}">${cardHtml(c, W)}${rest ? "" : fbForm(c, W)}</div></div>`;
+}
+const RTABS = [["today", "Today", "Protocols and priority list"], ["journal", "Journal", "Log a session or a morning"], ["library", "Library", "Every drill, with videos"], ["review", "Review", "Pain trend and daily analysis"], ["report", "Report", "A new injury or flare"]];
+function renderRehab(body) {
+  body.classList.add("flush");
+  body.innerHTML = `<iframe id="rehabf" class="rehabf" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen src="/app/rehab#${esc(S.rtab)}" title="Rehab tracker"></iframe>`;
+  const f = $("#rehabf");
+  f.addEventListener("load", () => {
+    try {
+      f.contentWindow.addEventListener("hashchange", () => {
+        const h = (f.contentWindow.location.hash || "#today").slice(1), k = { checkin: "journal", log: "review" }[h] || h;
+        if (RTABS.some(([x]) => x === k) && k !== S.rtab) { S.rtab = k; save(); rehabChrome(); }
+      });
+    } catch {}
+  });
+}
+function rehabChrome() {
+  const name = RTABS.find(([x]) => x === S.rtab)?.[1] || "Today";
+  const c = $(".col2"); if (c) c.innerHTML = list();
+  const t = $(".hdr .ttl"); if (t) t.textContent = `Rehab · ${name}`;
+  const chip = $(".hdr .chip.lead[data-a='pop:list']"); if (chip) chip.textContent = `${name} ▾`;
+}
+function rehabTab(k) {
+  S.rtab = k; S.pop = null; save();
+  const f = $("#rehabf");
+  if (f && S.sec === "rehab") { try { f.contentWindow.location.hash = k; } catch { f.src = `/app/rehab#${k}`; } $(".sheetbg")?.remove(); rehabChrome(); return; }
+  S.sec = "rehab"; render();
+}
+function viewSeg() { return `<div class="seg" role="group" aria-label="View">${[["day", "Day"], ["week", "Week"], ["cycle", "Cycle"]].map(([k, n]) => `<button class="${S.cview === k ? "on" : ""}" aria-pressed="${S.cview === k}" data-a="cview:${k}">${n}</button>`).join("")}</div>`; }
+async function renderPlan(body) {
+  body.innerHTML = `<div class="skel" style="height:420px"></div>`;
+  try { const [c] = await Promise.all([CYC || q("cycle"), weekData(mondayOf(cardDay())).catch(() => null)]); CYC = c; } catch (er) { body.innerHTML = `<p class="err">${esc(er.message)}</p>`; return; }
+  if (S.sec !== "cards" || S.cview !== "cycle") return;
+  const c2 = $(".col2"); if (c2) c2.innerHTML = list();
+  const chip = $(".hdr .chip.lead[data-a='pop:list']"); if (chip) chip.textContent = "Cycle ▾";
+  const today = todayLocal(), cur = CYC.weeks.find((w) => w.start <= today && today <= w.end);
+  body.innerHTML = `<div class="cwrap"><div class="cnav">${cur ? `<button class="chip lead" data-a="cweek:${cur.start}">This week ›</button>` : ""}<span class="grow"></span>${viewSeg()}</div><article class="ph ccard"><div class="kick">Cycle 1 · ${CYC.weeks.filter((w) => w.week > 0).length} weeks${CYC.weeks.some((w) => w.week === 0) ? " plus an intro week" : ""}</div><h2 class="ctitle">${esc(CYC.cycle.range)}</h2>
+    ${cur ? `<p class="lead">You're in <b>${esc(cur.week === 0 ? "the intro week" : `week ${cur.week}`)}</b> · ${esc(cur.phase)}: ${esc(cur.theme || "")}</p>` : ""}
+    <details class="phil"><summary>The idea behind this cycle</summary>${(CYC.cycle.why || []).map((p) => `<p class="why">${esc(p)}</p>`).join("")}</details>
+    ${(CYC.cycle.phases || []).map((p) => `<div class="pphase"><div class="pph">${esc(p.label)}</div><p class="swhy">${esc(p.why)}</p>${p.rows.map((r) => { const w = CYC.weeks.find((x) => x.week === r[2]);
+      return `<button class="wday wk ${w && cur && w.week === cur.week ? "now" : ""}" data-a="cweek:${w ? w.start : ""}" ${w ? "" : "disabled"}><span>${esc(r[0])}<small>${esc(r[1])}</small></span>${w?.draft ? `<span class="m">Draft</span>` : `<span class="m">›</span>`}</button>`; }).join("")}</div>`).join("")}
+    <p class="hint">Tap a week to open its cards. Weeks marked Draft get their final loads the week before, from your tests and feedback.</p></article></div>`;
+}
+
+// ============================================================ app shell
+const themeLabel = () => ({ light: "Light", dark: "Dark" })[LS.get("theme", "")] || "Auto";
+function rail() {
+  return `<nav class="rail" aria-label="Sections"><div class="brand" title="__APP_NAME__: all things fitness and data">__APP_NAME__</div>${SECT.map(([k, n, a]) => `<button class="ri ${S.sec === k ? "on" : ""}" data-a="sec:${k}" aria-label="${n}" ${S.sec === k ? 'aria-current="page"' : ""}>${a}</button>`).join("")}<span class="sp"></span><button class="ri" data-a="theme" title="Theme: auto, light, dark">${themeLabel()}</button></nav>`;
+}
+function list() {
+  if (S.sec === "dash") {
+    const f = S.search.trim().toLowerCase(), match = (d) => !f || d.name.toLowerCase().includes(f);
+    const ci = (d) => `<button class="ci ${S.dash === d.slug ? "on" : ""}" data-a="dash:${esc(d.slug)}">${esc(d.name)}<small>${d.widgets} widget${d.widgets === 1 ? "" : "s"}</small></button>`;
+    const pinned = DASHES.filter((d) => d.pinned && match(d)), more = DASHES.filter((d) => !d.pinned && match(d));
+    return `<input class="srch" type="search" placeholder="⌕  Search dashboards" value="${esc(S.search)}" data-in="search" aria-label="Search dashboards">
+      <div class="navlbl">Pinned</div>${pinned.map(ci).join("") || `<p class="hint" style="padding:0 16px">None</p>`}
+      <button class="navlbl gh" data-a="grp:more">${S.grp.more ? "▾" : "▸"}&nbsp; More dashboards · ${more.length}</button>${S.grp.more ? more.map(ci).join("") : ""}
+      <button class="ci muted" data-a="newdash">+ New dashboard</button>`;
+  }
+  if (S.sec === "cards") {
+    const d = cardDay(), W = CWR[mondayOf(d)], today = todayLocal();
+    const days = W ? W.cards.map((x) => `<button class="ci ${S.cview === "day" && x.date === d ? "on" : ""}" data-a="cday:${x.date}">${esc(dow(x.date))} ${esc(fmtDay(x.date))}${x.date === today ? " · Today" : ""}${fbOf(W, x.date) ? ' <span class="okc" title="Feedback saved">✓</span>' : ""}<small>${esc(x.name)}</small></button>`).join("") : `<p class="hint" style="padding:0 16px">Loading…</p>`;
+    return `<div class="navlbl">${W?.week ? esc(wkLabel(W.week.week)) + " · " + esc(W.week.phase) : "Workout cards"}</div><button class="ci ${S.cview === "week" ? "on" : ""}" data-a="cview:week">Week overview<small>${esc(W?.week?.range || "")}</small></button>${days}
+      <button class="ci ${S.cview === "cycle" ? "on" : ""}" data-a="cview:cycle">Cycle<small>Every week by phase</small></button><p class="hint" style="padding:8px 16px">Feedback saves straight to your training database.</p>`;
+  }
+  if (S.sec === "rehab") return `<div class="navlbl">Rehab tracker</div>${RTABS.map(([k, n, sub]) => `<button class="ci ${S.rtab === k ? "on" : ""}" data-a="rtab:${k}">${n}<small>${sub}</small></button>`).join("")}<p class="hint" style="padding:8px 16px">Entries save straight to your training database.</p>`;
+  if (S.sec === "logs") return `<div class="navlbl">Training logs</div>${Object.entries(TBL).map(([k, t]) => `<button class="ci ${S.tbl === k ? "on" : ""}" data-a="tbl:${k}">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join("")}<p class="hint" style="padding:8px 16px">Sort by tapping a column, filter with the search box, and download any table as a CSV file.</p>`;
+  if (S.sec === "explore") return `<div class="navlbl">Explore</div>${EXK.map(([k, n, sub]) => `<button class="ci ${S.exk === k ? "on" : ""}" data-a="exk:${k}">${esc(n)}<small>${esc(sub)}</small></button>`).join("")}<p class="hint" style="padding:8px 16px">Every chart follows the date bar; save any of them to a dashboard with ＋.</p>`;
+  return "";
+}
+function dateBar() {
+  if (!["dash", "logs", "explore"].includes(S.sec) || (S.exp && ["note", "before_after"].includes(S.exp.w.kind)) || (S.sec === "explore" && ["insights", "before_after"].includes(S.exk))) return "";
+  const nm = Object.values(S.marks).filter(Boolean).length;
+  const mchip = S.sec === "dash" ? `<button class="chip ${nm ? "on" : ""}" data-a="marks" title="Shade test weeks, deloads, injuries and life events on time charts">Marks${nm ? " · " + nm : ""}</button>` : "";
+  const custom = S.range === "Custom" ? `<input type="date" data-in="from" value="${esc(S.from || "")}" max="${esc(S.to || LAST_DAY || "")}" aria-label="From"><input type="date" data-in="to" value="${esc(S.to || "")}" min="${esc(S.from || "")}" max="${esc(LAST_DAY || "")}" aria-label="To">` : "";
+  if (isPhone()) return `<div class="datebar"><select class="chip" data-in="range" aria-label="Date range">${[...Object.keys(RANGES), "Custom"].map((k) => `<option ${S.range === k ? "selected" : ""}>${k}</option>`).join("")}</select>${custom}${S.sec === "dash" ? `<button class="chip cmp ${S.cmp ? "on" : ""}" data-a="cmp">${S.cmp ? "✓ " : "+ "}Last year</button>` : ""}${mchip}</div>`;
+  return `<div class="datebar" role="group" aria-label="Date range">${[...Object.keys(RANGES), "Custom"].map((k) => `<button class="chip ${S.range === k ? "on" : ""}" data-a="range:${k}" aria-pressed="${S.range === k}" ${k === "Custom" ? 'title="Pick your own start and end dates"' : ""}>${k}</button>`).join("")}${custom}${S.sec === "dash" ? `<button class="chip cmp ${S.cmp ? "on" : ""}" data-a="cmp" aria-pressed="${S.cmp}" title="Overlay the same days last year on trend charts">${S.cmp ? "✓ " : "+ "}Compare last year</button>` : ""}${mchip}</div>`;
+}
+function title() {
+  if (S.exp) return esc(S.exp.w.title);
+  if (S.sec === "dash") return esc(CUR?.name || "Dashboard");
+  if (S.sec === "day") return S.day ? `${dow(S.day)} ${fmtDay(S.day, true)}` : "Day detail";
+  if (S.sec === "cards") { const d = cardDay(); if (S.cview === "cycle") return "Cycle 1"; return S.cview === "week" ? `Week of ${fmtDay(mondayOf(d), true)}` : `${dow(d)} ${fmtDay(d, true)}${d === todayLocal() ? " · Today" : ""}`; }
+  if (S.sec === "rehab") return `Rehab · ${esc(RTABS.find(([k]) => k === S.rtab)?.[1] || "Today")}`;
+  if (S.sec === "explore") return `Explore · ${esc(exName())}`;
+  return esc(SECT.find((x) => x[0] === S.sec)[1]);
+}
+
+function render() {
+  hideTip();
+  const root = $("#root"), phone = isPhone(), hasCol = !NOCOL.includes(S.sec);
+  if (!phone) {
+    const hide = S.col || S.exp;
+    const lead = S.exp ? `<button class="chip lead" data-a="exp:">← Back to ${esc(CUR?.name || "dashboard")}</button><button class="chip" data-a="editw:${S.exp.w.id}">✎ Change</button>` : `<button class="chip lead" data-a="col" title="${S.col ? "Show the menu columns" : "Hide both menu columns"}">${S.col ? "☰ Show menu" : "« Hide menu"}</button>`;
+    root.innerHTML = `${hide ? "" : rail() + (hasCol ? `<nav class="col2" aria-label="${esc(SECT.find((x) => x[0] === S.sec)[1])}">${list()}</nav>` : "")}
+      <div class="main"><div class="hdr">${lead}<div class="grow"><div class="ttl">${title()}</div></div>${dateBar()}</div><main class="scroll" id="body"></main></div>`;
+  } else {
+    const chip = S.sec === "dash" ? esc(CUR?.name || "Dashboard") : S.sec === "logs" ? esc(TBL[S.tbl].name) : S.sec === "cards" ? (S.cview === "cycle" ? "Cycle" : S.cview === "week" ? "Week" : `${dow(cardDay())} ${fmtDay(cardDay())}`) : S.sec === "rehab" ? esc(RTABS.find(([k]) => k === S.rtab)?.[1] || "Today") : S.sec === "explore" ? esc(exName()) : "";
+    const row = S.exp ? `<div class="hdr" style="padding:10px 12px;flex-wrap:wrap"><button class="chip lead" data-a="exp:">← Back</button><button class="chip" data-a="editw:${S.exp.w.id}">✎</button><div class="ttl" style="font-size:15px;flex:1">${title()}</div>${dateBar()}</div>`
+      : hasCol ? `<div class="hdr" style="padding:10px 12px;gap:8px"><button class="chip lead" data-a="pop:list">${chip} ▾</button><span class="grow"></span>${dateBar()}</div>` : "";
+    root.innerHTML = `<div class="main"><div class="ptop"><button class="t" data-a="pop:sect">${esc(SECT.find((x) => x[0] === S.sec)[1])} ▾</button><button class="pbtn" data-a="theme">${themeLabel()}</button></div>${row}<main class="scroll" id="body"></main></div>
+      ${S.pop === "sect" ? `<div class="sheetbg" data-a="close"><div class="sheet"><div class="navlbl">Sections · each opens where you left off</div>${SECT.map(([k, n]) => `<button class="ci ${S.sec === k ? "on" : ""}" data-a="sec:${k}">${n}</button>`).join("")}</div></div>` : ""}
+      ${S.pop === "list" ? `<div class="sheetbg" data-a="close"><div class="sheet" style="background:var(--sunk)">${list()}</div></div>` : ""}`;
+  }
+  const body = $("#body");
+  if (S.exp) return renderExpanded(body);
+  if (S.sec === "dash") return renderDash(body);
+  if (S.sec === "explore") return renderExplore(body);
+  if (S.sec === "logs") return renderLogs(body);
+  if (S.sec === "cards") return renderCards(body);
+  if (S.sec === "rehab") return renderRehab(body);
+  if (S.sec === "day") return renderDay(body);
+  if (S.sec === "health") return renderHealth(body);
+  if (S.sec === "defs") return renderDefs(body);
+}
+
+// ---------------------------------------------------------------- dashboard
+const sortWidgets = () => CUR.widgets.sort((a, b) => (a.section === b.section ? a.pos - b.pos : a.section === "kpi" ? -1 : 1));
+async function loadDash(slug) {
+  const d = await q("load", { slug });
+  if (!d) { if (slug !== "home") { S.dash = "home"; save(); return loadDash("home"); } throw new Error("No Home dashboard"); }
+  CUR = d; sortWidgets();
+  if (S.exp) { const w = CUR.widgets.find((x) => x.id === S.exp.w.id); S.exp = w ? { w } : null; }
+}
+function renderDash(body) {
+  if (!CUR) { body.innerHTML = `<div class="skel" style="height:200px"></div>`; return; }
+  const phone = isPhone(), ed = S.edit, mv = ed || !phone; // on a laptop, moving and resizing work without Edit layout
+  const ws = phone ? CUR.widgets.slice().sort((a, b) => a.phone_pos - b.phone_pos) : CUR.widgets;
+  const kpis = ws.filter((w) => w.section === "kpi"), charts = ws.filter((w) => w.section === "chart");
+  const tools = (w) => ed ? `<button class="wb" data-a="editw:${w.id}" title="Change" aria-label="Change ${esc(w.title)}">✎</button><button class="wb" data-a="rmw:${w.id}" title="Remove from this dashboard" aria-label="Remove ${esc(w.title)}">✕</button>` : "";
+  const handle = (w) => mv ? `<span class="wb drag" data-drag="${w.id}" data-a="noop" title="Drag to move" aria-label="Move ${esc(w.title)}">⠿</span>` : "";
+  const editB = (w, cls = "wb") => `<button class="${cls}" data-a="editw:${w.id}" title="Change this ${w.kind === "kpi" ? "KPI" : "widget"}" aria-label="Change ${esc(w.title)}">✎</button>`;
+  const tile = (w) => ed ? `<div class="w" data-w="${w.id}" style="grid-column:span 3"><div class="wh">${handle(w)}<span style="flex:1"></span>${tools(w)}</div><div class="kb"></div></div>`
+    : `<div class="w tile" data-w="${w.id}" style="grid-column:span 3" data-a="exp:${w.id}" role="button" tabindex="0" aria-label="${esc(w.title)}: open its chart">${mv ? `<span class="wb drag kdrag" data-drag="${w.id}" data-a="noop" title="Drag to move" aria-label="Move ${esc(w.title)}">⠿</span>` : ""}${editB(w, "wb kedit")}<div class="kb"></div></div>`;
+  const chart = (w) => `<section class="w" data-w="${w.id}" style="grid-column:span ${w.w};grid-row:span ${w.h}" aria-label="${esc(w.title)}"><div class="wh" ${mv ? `data-drag="${w.id}" title="Drag the title bar to move"` : ""}>${handle(w)}<h4>${esc(w.title)}</h4>${ed ? tools(w) : `<button class="wb ${S.how.has(w.id) ? "on" : ""}" data-a="how:${w.id}" title="How to read this chart" aria-label="How to read ${esc(w.title)}" aria-pressed="${S.how.has(w.id)}">ⓘ</button>${editB(w)}<button class="wb" data-a="exp:${w.id}" title="Full screen" aria-label="Open ${esc(w.title)} full screen">⤢</button>`}</div><div class="body cb"></div>${mv ? `<span class="rsz" data-rsz="${w.id}" title="Drag to resize"></span>` : ""}</section>`;
+  const addK = `<button class="w addw" style="grid-column:span 3" data-a="addkpi">+ KPI${kpis.length % 4 === 0 && kpis.length && !phone ? "<small>starts a new row</small>" : ""}</button>`;
+  const addW = `<button class="w addw" style="grid-column:span 6;grid-row:span 1" data-a="addw">+ Widget</button>`;
+  body.innerHTML = `<div class="bar"><div class="chips"><button class="chip lead ${ed ? "on" : ""}" data-a="edit">${ed ? "Done editing" : "Edit layout"}</button><button class="chip" data-a="addkpi">+ KPI</button><button class="chip" data-a="addw">+ Widget</button>${undo.length ? `<button class="chip" data-a="undo">↶ Undo</button>` : ""}</div>
+    <span class="note">${ed ? (phone ? "Drag ⠿ to reorder, ✎ to change, ✕ to remove. Changes save as you go." : "Drag ⠿ or a title bar to move, the corner to resize; ✎ changes, ✕ removes. Changes save as you go.") : `${phone ? "" : "Drag ⠿ or a title bar to move, the corner to resize, ✎ to change · "}${kpis.length} KPI${kpis.length === 1 ? "" : "s"} · ${charts.length} chart${charts.length === 1 ? "" : "s"}${LAST_DAY ? ` · data to ${dow(LAST_DAY)} ${fmtDay(LAST_DAY)}` : ""} · charts show ${esc(rangeLabel())}`}</span></div>
+    <div class="grid kpis ${ed ? "editing" : ""}">${kpis.map(tile).join("")}${addK}</div>
+    <div class="grid charts ${ed ? "editing" : ""}">${charts.map(chart).join("")}${addW}</div>`;
+  for (const w of kpis) renderKpi($(`[data-w="${w.id}"] .kb`, body), w);
+  requestAnimationFrame(() => { for (const w of charts) renderChart($(`[data-w="${w.id}"] .cb`, body), w); });
+}
+function renderExpanded(body) {
+  const w = S.exp.w;
+  body.innerHTML = `<section class="w" style="height:100%;min-height:360px"><div class="body cb"></div></section>`;
+  const el = $(".cb", body);
+  if (w.kind === "kpi") renderChart(el, { kind: "trend", title: w.title, spec: { metric: w.spec.metric, avg7: true }, w: 12, h: 4 }, true);
+  else renderChart(el, w, true);
+}
+
+// ---------------------------------------------------------------- layout editing (pointer events: mouse and touch)
+function layoutItems() { return CUR.widgets.map((w) => ({ widget_id: w.id, pos: w.pos, w: w.w, h: w.h, phone_pos: w.phone_pos })); }
+let saveT = null;
+function queueLayoutSave(snapshot) {
+  if (snapshot) { undo.push(snapshot); if (undo.length > 30) undo.shift(); }
+  clearTimeout(saveT);
+  const slug = CUR.slug, items = layoutItems();
+  saveT = setTimeout(async () => { try { await write("save_layout", { slug, items }); } catch (e) { toast("Layout not saved: " + e.message); } }, 400);
+}
+function startDrag(handle, e) {
+  const id = +handle.dataset.drag, card = handle.closest(".w"), grid = card.parentElement, phone = isPhone();
+  const snap = layoutItems(); let target = null, after = false;
+  card.classList.add("dragging"); handle.setPointerCapture(e.pointerId);
+  const sc = $("#body");
+  const move = (ev) => {
+    const sb = sc.getBoundingClientRect(); // scroll while dragging near the top or bottom edge
+    if (ev.clientY < sb.top + 60) sc.scrollBy(0, -16); else if (ev.clientY > sb.bottom - 60) sc.scrollBy(0, 16);
+    const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".w[data-w]");
+    grid.querySelectorAll(".drop-before").forEach((x) => x.classList.remove("drop-before"));
+    target = null;
+    if (el && el !== card && el.parentElement === grid) {
+      const b = el.getBoundingClientRect(); after = phone ? ev.clientY > b.top + b.height / 2 : ev.clientX > b.left + b.width / 2;
+      target = +el.dataset.w; el.classList.add("drop-before"); el.style.boxShadow = after ? (phone ? "0 4px 0 var(--contrast)" : "4px 0 0 var(--contrast)") : (phone ? "0 -4px 0 var(--contrast)" : "");
+    }
+    grid.querySelectorAll(".w[data-w]").forEach((x) => { if (+x.dataset.w !== target) x.style.boxShadow = ""; });
+  };
+  const up = () => {
+    handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up);
+    card.classList.remove("dragging"); grid.querySelectorAll(".w[data-w]").forEach((x) => { x.classList.remove("drop-before"); x.style.boxShadow = ""; });
+    if (target == null) return;
+    const key = phone ? "phone_pos" : "pos", sec = CUR.widgets.find((w) => w.id === id).section;
+    const group = phone ? CUR.widgets.slice().sort((a, b) => a.phone_pos - b.phone_pos) : CUR.widgets.filter((w) => w.section === sec).sort((a, b) => a.pos - b.pos);
+    const moving = group.find((w) => w.id === id), rest = group.filter((w) => w.id !== id);
+    rest.splice(rest.findIndex((w) => w.id === target) + (after ? 1 : 0), 0, moving); rest.forEach((w, i) => (w[key] = i));
+    sortWidgets(); queueLayoutSave(snap); render();
+  };
+  handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+}
+function startResize(h, e) {
+  const id = +h.dataset.rsz, w = CUR.widgets.find((x) => x.id === id), card = h.closest(".w"), grid = card.parentElement;
+  const snap = layoutItems(), colW = (grid.clientWidth + 12) / 12, rowH = 120 + 12, x0 = e.clientX, y0 = e.clientY, w0 = w.w, h0 = w.h;
+  h.setPointerCapture(e.pointerId);
+  const move = (ev) => {
+    w.w = Math.max(3, Math.min(12, Math.round(w0 + (ev.clientX - x0) / colW)));
+    w.h = Math.max(1, Math.min(6, Math.round(h0 + (ev.clientY - y0) / rowH)));
+    card.style.gridColumn = `span ${w.w}`; card.style.gridRow = `span ${w.h}`;
+  };
+  const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (w.w !== w0 || w.h !== h0) { queueLayoutSave(snap); render(); } };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+}
+async function doUndo() {
+  const snap = undo.pop(); if (!snap) return;
+  if (snap.removed) { try { await write("place_widget", snap.removed); await loadDash(CUR.slug); refreshList(); } catch (e) { toast(e.message); } render(); return; }
+  for (const it of snap) { const w = CUR.widgets.find((x) => x.id === it.widget_id); if (w) Object.assign(w, { pos: it.pos, w: it.w, h: it.h, phone_pos: it.phone_pos }); }
+  sortWidgets(); queueLayoutSave(null); render();
+}
+async function removeWidget(id) {
+  const w = CUR.widgets.find((x) => x.id === id); if (!w) return;
+  try {
+    await write("remove_widget", { slug: CUR.slug, widget_id: id });
+    undo.push({ removed: { slug: CUR.slug, widget_id: id, pos: w.pos, w: w.w, h: w.h, phone_pos: w.phone_pos } });
+    CUR.widgets = CUR.widgets.filter((x) => x.id !== id); refreshList(); render();
+    toast(`Removed “${w.title}”`, "Undo", doUndo);
+  } catch (e) { toast(e.message); }
+}
+
+// ---------------------------------------------------------------- metric definitions
+// Under every metric dropdown, a one-line definition of the metric picked (kept current as the choice changes).
+function syncDesc(root) {
+  root.querySelectorAll("select").forEach((sel) => {
+    if (!sel.querySelector("optgroup")) return;
+    let p = sel.nextElementSibling;
+    if (!p || !p.classList.contains("mdesc")) { p = document.createElement("p"); p.className = "hint mdesc"; sel.after(p); }
+    const m = CATM[sel.value], t = m ? m.description || "" : "";
+    if (p.textContent !== t) p.textContent = t;
+  });
+}
+function watchDesc(root) {
+  syncDesc(root);
+  root.addEventListener("change", () => syncDesc(root));
+  new MutationObserver(() => syncDesc(root)).observe(root, { childList: true, subtree: true });
+}
+function renderDefs(body) {
+  const f = (S.defq || "").trim().toLowerCase();
+  const groups = {}; for (const m of CAT) if (!f || `${m.name} ${m.description || ""} ${m.grp}`.toLowerCase().includes(f)) (groups[m.grp] ||= []).push(m);
+  const src = { oura: "Oura", garmin: "Garmin", hevy: "Hevy", card: "Workout cards", cards: "Workout cards", synthetic: "Worked out from training", bodyweight: "Your weigh-ins" };
+  const dir = (m) => (m.higher_better === true ? "Higher is better" : m.higher_better === false ? "Lower is better" : "Neither better nor worse");
+  body.innerHTML = `<div class="ph"><h3>What each metric means</h3><p class="hint">Every metric the Hub can chart, with where it comes from and which way is good. The same line shows under each metric when you pick one.</p>
+    <input class="srch defs" type="search" placeholder="⌕  Search metrics" value="${esc(S.defq || "")}" data-in="defq" aria-label="Search metrics" style="margin:10px 0 0;max-width:360px"></div>
+    ${Object.entries(groups).map(([g, ms]) => `<div class="ph"><h3>${esc(g)} <span class="hint">· ${ms.length}</span></h3><ul class="defl">${ms.map((m) => `<li><div class="dn">${esc(m.name)}</div><div class="dd">${esc(m.description || "")}</div><div class="dm">${CLOCK.includes(m.key) ? "<span>Clock time</span>" : m.unit ? `<span class="u">${esc(m.unit)}</span>` : ""}<span>${esc(src[m.source] || m.source || "")}</span><span class="good">${dir(m)}</span></div></li>`).join("")}</ul></div>`).join("") || `<p class="hint">No metric matches.</p>`}`;
+}
+
+// ---------------------------------------------------------------- pickers (+ KPI, + Widget, change)
+function metricOptions(sel) {
+  const groups = {}; for (const m of CAT) (groups[m.grp] ||= []).push(m);
+  return Object.entries(groups).map(([g, ms]) => `<optgroup label="${esc(g)}">${ms.map((m) => `<option value="${esc(m.key)}" title="${esc(m.description || "")}" ${m.key === sel ? "selected" : ""}>${esc(m.name)}${CLOCK.includes(m.key) ? "" : m.unit && m.unit.toLowerCase() !== m.name.toLowerCase() ? ` (${esc(m.unit)})` : ""}</option>`).join("")}</optgroup>`).join("");
+}
+function modal(html, onMount) {
+  const bg = document.createElement("div"); bg.className = "modalbg"; bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  const back = document.activeElement; document.body.appendChild(bg);
+  const close = () => { bg.remove(); document.removeEventListener("keydown", key); back?.focus?.(); };
+  const key = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  bg.addEventListener("click", (e) => { if (e.target === bg) close(); });
+  onMount(bg.firstChild, close);
+  watchDesc(bg);
+  bg.querySelector("select,input,textarea")?.focus();
+}
+function seg(name, opts, cur) { return `<div class="seg" data-seg="${name}" role="group">${Object.entries(opts).map(([k, v]) => `<button type="button" class="${k === String(cur) ? "on" : ""}" aria-pressed="${k === String(cur)}" data-v="${esc(k)}">${esc(v)}</button>`).join("")}</div>`; }
+function segVal(m, name) { return $(`[data-seg="${name}"] .on`, m)?.dataset.v; }
+function wireSeg(m, onChange) { m.querySelectorAll(".seg:not([data-wired])").forEach((sg) => { sg.dataset.wired = 1; sg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; sg.querySelectorAll("button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); onChange?.(sg.dataset.seg); }); }); }
+
+function kpiPicker(w) {
+  const s = w?.spec || { metric: "hrv", stat: "avg7", compare: "normal90" };
+  modal(`<h3>${w ? "Change KPI" : "Add a KPI"}</h3><p class="hint">Any metric, summed up over a window and compared with your normal or with last year.</p>
+    <label class="fl" for="km">Metric</label><select class="inp" id="km">${metricOptions(s.metric)}</select>
+    <span class="fl">Summary</span>${seg("stat", STATS, s.stat)}
+    <span class="fl">Compare</span>${seg("cmp", CMPS, s.compare)}
+    <span class="fl">Higher is</span><div id="hb"></div>
+    <label class="fl" for="kt">Title</label><input class="inp" id="kt" maxlength="80" value="${esc(w?.title || "")}">
+    <div class="pv" id="kpv" aria-live="polite">…</div>
+    <div class="btns"><button class="btn" id="ksave">${w ? "Save" : "Add KPI"}</button><button class="btn2" id="kcancel">Cancel</button></div>`, (m, close) => {
+    let hbv = "higher_better" in s ? s.higher_better : undefined;
+    const auto = () => `${nameOf($("#km", m).value)} · ${{ avg7: "7-day", avg28: "28-day", sum7: "7-day total", sum28: "28-day total", latest: "latest" }[segVal(m, "stat")]}`;
+    const hb = () => {
+      const cat = CATM[$("#km", m).value]?.higher_better, cur = hbv === undefined ? cat : hbv;
+      $("#hb", m).innerHTML = seg("hb", { true: "Better", false: "Worse", null: "Neither" }, String(cur ?? null)) + `<p class="hint">Default for this metric: ${cat == null ? "neither" : cat ? "better" : "worse"}.</p>`;
+      wireSeg($("#hb", m), () => { const v = segVal(m, "hb"); hbv = v === "null" ? null : v === "true"; });
+    };
+    const preview = async () => {
+      $("#kt", m).placeholder = auto(); const key = $("#km", m).value;
+      $("#kpv", m).textContent = "…";
+      try { const r = (await q("kpi", { metric: key, stat: segVal(m, "stat"), compare: segVal(m, "cmp") }))[0] || {}; $("#kpv", m).innerHTML = `Now: <b>${fmt(key, r.value)} ${esc(unitOf(key))}</b>${r.base != null && r.value != null ? ` · ${esc(fmtChange(key, r.value - r.base))}` : ""} · ${esc(r.verdict || "")}. Data from ${esc(fmtDay(CATM[key]?.data_start, true))}.`; }
+      catch (e) { $("#kpv", m).innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    };
+    let typed = false; const kt = $("#kt", m);
+    if (w && w.title === `${nameOf(s.metric)} · ${{ avg7: "7-day", avg28: "28-day", sum7: "7-day total", sum28: "28-day total", latest: "latest" }[s.stat]}`) kt.value = ""; // an automatic title follows the choices
+    kt.addEventListener("input", () => (typed = kt.value.trim() !== ""));
+    const follow = () => { if (!typed) kt.value = ""; };
+    hb(); preview();
+    $("#km", m).addEventListener("change", () => { hbv = undefined; follow(); hb(); preview(); });
+    wireSeg(m, (name) => { if (name !== "hb") { follow(); preview(); } });
+    $("#kcancel", m).onclick = close;
+    $("#ksave", m).onclick = async () => {
+      const key = $("#km", m).value, spec = { metric: key, stat: segVal(m, "stat"), compare: segVal(m, "cmp") };
+      if (hbv !== undefined && hbv !== CATM[key]?.higher_better) spec.higher_better = hbv;
+      const p = { kind: "kpi", title: $("#kt", m).value.trim() || auto(), spec };
+      if (w) p.id = w.id; else p.dashboard = CUR.slug;
+      try { await write("save_widget", { widget: p }); close(); await loadDash(CUR.slug); refreshList(); render(); toast(w ? "KPI saved" : "KPI added"); }
+      catch (e) { toast(e.message); }
+    };
+  });
+}
+
+// Fields for each chart kind, shared by the widget picker and Explore. readSpec returns the spec or an error string.
+const LAGS = { 0: "Same day", 1: "Day before", 7: "7 days before" };
+function specForm(root, k, s, ctx = "widget") {
+  const mm = (id, lbl, v) => `<label class="fl" for="${id}">${lbl}</label><select class="inp" id="${id}">${metricOptions(v)}</select>`;
+  const days = () => (ctx === "widget" ? `<p class="hint">Time window: follows the date bar at the top of the dashboard (correlations use at least 30 days).</p>` : "");
+  const dt = (v) => `<span class="fl">Detrend</span>${seg("fdt", { true: "Yes (recommended)", false: "No" }, v ?? true)}<p class="hint">Takes out slow seasonal drifts (each value minus its prior 28-day mean) so they don't look like links.</p>`;
+  let h = "";
+  if (k === "trend") h = mm("fm", "Metric", s.metric || "hrv") + (ctx === "widget" ? `<p class="hint">Follows the dashboard's date range and Compare last year.</p>` : "");
+  if (k === "forecast") h = mm("fm", "Metric", s.metric || "hrv") + `<label class="fl" for="fh">Days ahead</label><select class="inp" id="fh">${[7, 14, 28].map((d) => `<option ${d === (s.horizon || 14) ? "selected" : ""}>${d}</option>`).join("")}</select>` + days();
+  if (k === "scatter") h = mm("fx", "X", s.x || "steps") + mm("fy", "Y", s.y || "sleep_score") + `<span class="fl">Y measured</span>${seg("flag", { 0: "Same day", 1: "Next day" }, Math.min(1, s.lag ?? 0))}` + days();
+  if (k === "link") h = mm("fx", "X (possible cause)", s.x || "steps") + mm("fy", "Y (possible effect)", s.y || "hrv") + `<span class="fl">X measured</span>${seg("flag", LAGS, s.lag ?? 1)}<p class="hint">X on the same day as Y, the day before it, or its average over the 7 days before compared with the month before those (slow, cumulative effects).</p>` + days();
+  if (k === "rank") h = mm("ft", "What moves", s.target || "hrv") + days() + dt(s.detrend);
+  if (k === "before_after") h = mm("fm", "Metric", s.metric || "hrv") + `<span class="fl">Split by</span>${seg("fsplit", { tag: "A tag", date: "A date" }, s.split ? "date" : "tag")}<div id="fsplitv"></div><label class="fl" for="fde">Days each side</label><select class="inp" id="fde">${[7, 14, 28, 56, 90].map((d) => `<option ${d === (s.days_each || 28) ? "selected" : ""}>${d}</option>`).join("")}</select>`;
+  if (k === "matrix") {
+    const sel = s.metrics || ["hrv", "rhr", "sleep_score", "sleep_h", "bedtime", "steps", "stress_high_min"];
+    const groups = {}; for (const m of CAT) (groups[m.grp] ||= []).push(m);
+    h = `<span class="fl">Metrics (pick 3 to 8)</span><div id="fmx" style="max-height:220px;overflow:auto;border:1px solid var(--line);padding:4px 8px">${Object.entries(groups).map(([g, ms]) => `<div class="kick" style="margin-top:6px">${esc(g)}</div>${ms.map((m) => `<label title="${esc(m.description || "")}" style="display:flex;gap:6px;align-items:center;font-size:13px;padding:2px 0"><input type="checkbox" value="${esc(m.key)}" ${sel.includes(m.key) ? "checked" : ""}>${esc(m.name)}</label>`).join("")}`).join("")}</div><p class="hint" id="fmxn"></p>` + days() + dt(s.detrend);
+  }
+  if (k === "note") h = `<label class="fl" for="fnote">Text</label><textarea class="inp" id="fnote" rows="5" maxlength="2000">${esc(s.text || "")}</textarea>`;
+  root.innerHTML = h;
+  const splitField = () => {
+    const el = $("#fsplitv", root); if (!el) return;
+    el.innerHTML = segVal(root, "fsplit") === "date" ? `<label class="fl" for="fsd">Date</label><input class="inp" type="date" id="fsd" value="${esc(s.split || "")}">`
+      : `<label class="fl" for="fst">Tag</label><select class="inp" id="fst">${[...new Set(TAGS.map((t) => t.tag))].sort().map((t) => `<option ${t === s.tag ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  };
+  wireSeg(root, (n) => { if (n === "fsplit") splitField(); root.dispatchEvent(new Event("change", { bubbles: true })); }); splitField();
+  const mx = $("#fmx", root);
+  if (mx) { const cnt = () => { $("#fmxn", root).textContent = `${mx.querySelectorAll("input:checked").length} picked`; }; mx.addEventListener("change", cnt); cnt(); }
+}
+function readSpec(root, k) {
+  const v = (id) => $("#" + id, root)?.value, spec = {};
+  if (["trend", "forecast", "before_after"].includes(k)) spec.metric = v("fm");
+  if (k === "forecast") spec.horizon = +v("fh");
+  if (k === "scatter" || k === "link") { spec.x = v("fx"); spec.y = v("fy"); spec.lag = +segVal(root, "flag"); }
+  if (["rank", "matrix"].includes(k)) spec.detrend = segVal(root, "fdt") === "true";
+  if (k === "matrix") { spec.metrics = [...$("#fmx", root).querySelectorAll("input:checked")].map((i) => i.value); if (spec.metrics.length < 3 || spec.metrics.length > 8) return "Pick 3 to 8 metrics"; }
+  if (k === "rank") { spec.target = v("ft"); spec.max_lag = 1; }
+  if (k === "before_after") { if (segVal(root, "fsplit") === "date") { if (!v("fsd")) return "Pick a date"; spec.split = v("fsd"); } else { if (!v("fst")) return "No tags yet"; spec.tag = v("fst"); } spec.days_each = +v("fde"); }
+  if (k === "note") { spec.text = v("fnote"); if (!spec.text?.trim()) return "Write the note"; }
+  return spec;
+}
+const lagTitle = (lag) => (lag === 7 ? "past 7 days → " : lag === 1 ? "→ next-day " : "→ ");
+function autoTitle(k, spec) {
+  return { trend: () => `${nameOf(spec.metric)} · trend`, forecast: () => `${nameOf(spec.metric)} · ${spec.horizon}-day forecast`, scatter: () => `${nameOf(spec.x)} vs ${spec.lag ? "next-day " : ""}${nameOf(spec.y)}`,
+    link: () => `${nameOf(spec.x)} ${lagTitle(spec.lag)}${nameOf(spec.y)}`, rank: () => `What moves ${nameOf(spec.target)}`, matrix: () => "Correlation grid", before_after: () => `${nameOf(spec.metric)} · before vs after`, note: () => "Note" }[k]();
+}
+function widgetPicker(w) {
+  const kind0 = w?.kind || "trend", s0 = w?.spec || {};
+  modal(`<h3>${w ? "Change widget" : "Add a widget"}</h3>
+    <label class="fl" for="wk">Kind</label><select class="inp" id="wk">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${k === kind0 ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+    <div id="wf"></div>
+    <label class="fl" for="wt">Title</label><input class="inp" id="wt" maxlength="80" value="${esc(w?.title || "")}" placeholder="Made from the choices above">
+    ${w ? "" : `<span class="fl">Width</span>${seg("ww", { 4: "Third", 6: "Half", 8: "Two thirds", 12: "Full" }, 6)}`}
+    <div class="btns"><button class="btn" id="wsave">${w ? "Save" : "Add widget"}</button><button class="btn2" id="wcancel">Cancel</button></div>`, (m, close) => {
+    const fields = () => { const k = $("#wk", m).value; specForm($("#wf", m), k, k === kind0 ? s0 : {}); };
+    let typed = false; const wt = $("#wt", m), t0 = wt.value;
+    wt.addEventListener("input", () => (typed = wt.value.trim() !== "" && wt.value !== t0));
+    const follow = () => { if (!typed) wt.value = ""; }; // a changed widget gets a title made from its new choices unless you typed one
+    fields(); $("#wk", m).addEventListener("change", () => { follow(); fields(); }); wireSeg(m);
+    $("#wf", m).addEventListener("change", follow);
+    $("#wcancel", m).onclick = close;
+    $("#wsave", m).onclick = async () => {
+      const k = $("#wk", m).value, spec = readSpec($("#wf", m), k);
+      if (typeof spec === "string") return toast(spec);
+      const p = { kind: k, title: $("#wt", m).value.trim() || autoTitle(k, spec), spec };
+      if (w) p.id = w.id; else { p.dashboard = CUR.slug; p.w = +segVal(m, "ww"); p.h = k === "note" ? 1 : 3; }
+      try { await write("save_widget", { widget: p }); close(); await loadDash(CUR.slug); refreshList(); render(); toast(w ? "Widget saved" : "Widget added"); }
+      catch (e) { toast(e.message); }
+    };
+  });
+}
+
+function newDashboard() {
+  modal(`<h3>New dashboard</h3><label class="fl" for="dn">Name</label><input class="inp" id="dn" maxlength="60" placeholder="For example: Sleep">
+    <span class="fl">Pin to the top</span>${seg("dp", { true: "Pinned", false: "Not pinned" }, "false")}
+    <div class="btns"><button class="btn" id="dsave">Create</button><button class="btn2" id="dcancel">Cancel</button></div>`, (m, close) => {
+    wireSeg(m); $("#dcancel", m).onclick = close;
+    $("#dsave", m).onclick = async () => {
+      const name = $("#dn", m).value.trim(); if (!name) return;
+      let slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "dashboard";
+      if (DASHES.some((d) => d.slug === slug)) slug = slug.slice(0, 34) + "-" + Math.random().toString(36).slice(2, 6);
+      try { await write("save_dashboard", { dashboard: { slug, name, pinned: segVal(m, "dp") === "true" } }); close(); await refreshList(); S.dash = slug; S.sec = "dash"; S.pop = null; await loadDash(slug); save(); render(); toast("Dashboard created. Add KPIs and widgets."); }
+      catch (e) { toast(e.message); }
+    };
+  });
+}
+
+// ---------------------------------------------------------------- Explore: Insights, plus every chart kind
+const EXK = [["insights", "✦ Insights", "What your data says about you"], ["scatter", "Correlate two metrics", "Scatter, controls, tag filter"], ["link", "Dose-response", "Y across bands of X"],
+  ["trend", "Trend", "One metric over time"], ["forecast", "Forecast", "Where the trend is heading"], ["rank", "What moves a metric", "Every metric ranked by link"],
+  ["matrix", "Correlation grid", "3 to 8 metrics at once"], ["before_after", "Before vs after", "A tag or a date"]];
+const exName = () => (EXK.find(([k]) => k === S.exk) || EXK[0])[1].replace(/^✦ /, "");
+function renderExplore(body) {
+  if (!EXK.some(([k]) => k === S.exk)) S.exk = "insights";
+  if (S.exk === "insights") return renderInsights(body);
+  if (S.exk === "scatter") return renderCorrelate(body);
+  const k = S.exk, s0 = S.exs[k] || {};
+  body.innerHTML = `<div class="ph"><div id="exf" class="exf"></div></div>
+    <section class="w exw" aria-label="${esc(exName())}"><div class="wh"><h4 id="exst">${esc(exName())}</h4><button class="wb" data-a="exsave:${k}" title="Save to a dashboard" aria-label="Save this chart to a dashboard">＋</button></div><div class="body" id="exk"></div></section>`;
+  const f = $("#exf", body);
+  specForm(f, k, s0, "explore");
+  const draw = () => {
+    const spec = readSpec(f, k);
+    if (typeof spec === "string") { $("#exk", body).innerHTML = `<p class="note">${esc(spec)}</p>`; return; }
+    S.exs = { ...S.exs, [k]: spec }; save();
+    $("#exst", body).textContent = autoTitle(k, spec);
+    renderChart($("#exk", body), { id: "ex-" + k, kind: k, spec, title: autoTitle(k, spec) }, true);
+  };
+  f.addEventListener("change", draw); syncDesc(f); f.addEventListener("change", () => syncDesc(f));
+  draw();
+}
+function renderCorrelate(body) {
+  const e = S.ex;
+  body.innerHTML = `<div class="ph"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px">
+      <div><label class="fl" for="exx">X (possible cause)</label><select class="inp" id="exx">${metricOptions(e.x)}</select></div>
+      <div><label class="fl" for="exy">Y (possible effect)</label><select class="inp" id="exy">${metricOptions(e.y)}</select></div>
+      <div><label class="fl" for="exc">Hold constant</label><select class="inp" id="exc"><option value="">Nothing</option>${metricOptions(e.control)}</select></div>
+    </div><div style="display:flex;flex-wrap:wrap;gap:0 24px"><div><span class="fl">Detrend</span>${seg("exdt", { true: "Yes", false: "No" }, e.detrend)}</div><div><span class="fl">Leave out tagged days</span>${seg("extag", { no: "No", yes: "Yes, all tags" }, e.skipTags ? "yes" : "no")}</div><div><span class="fl">Y measured</span>${seg("exlag", { 0: "Same day", 1: "Next day" }, Math.min(1, e.lag || 0))}</div></div></div>
+    <section class="w exw" aria-label="Scatter"><div class="wh"><h4 id="exst">Scatter</h4><button class="wb" data-a="exsave:scatter" title="Save to a dashboard" aria-label="Save the scatter to a dashboard">＋</button></div><div class="body" id="exs"></div></section>
+    <div class="ph" style="margin-top:12px"><h3>Read</h3><p id="exr"></p></div>`;
+  const upd = () => { S.ex = { x: $("#exx", body).value, y: $("#exy", body).value, control: $("#exc", body).value, detrend: segVal(body, "exdt") === "true", skipTags: segVal(body, "extag") === "yes", lag: +(segVal(body, "exlag") || 0) }; save(); runExplore(body); };
+  body.querySelectorAll("select").forEach((s) => s.addEventListener("change", upd)); wireSeg(body, upd); syncDesc(body); body.addEventListener("change", () => syncDesc(body));
+  runExplore(body);
+}
+let exRun = 0;
+async function runExplore(m) {
+  const e = S.ex, run = ++exRun;
+  $("#exs", m).innerHTML = `<div class="skel" style="height:220px"></div>`; $("#exr", m).textContent = "";
+  try {
+    const lag = Math.min(1, e.lag || 0), days = corrDays();
+    const best = (await q("corr", withEnd({ x: e.x, y: e.y, days, detrend: e.detrend, control: e.control || null, exclude_tags: e.skipTags ? ["*"] : null, lag })))[0];
+    if (run !== exRun) return;
+    if (best) best.verdict = best.n < 30 ? "too early to say" : best.q < 0.05 && Math.abs(best.rho) >= 0.3 ? "strict" : best.q < 0.05 ? "possible" : "no link";
+    S.ex.lag = lag;
+    $("#exst", m).textContent = `Scatter, ${nameOf(e.y)} ${lag ? "the next day" : "the same day"}`;
+    const pairs = await q("pairs", withEnd({ x: e.x, y: e.y, lag, days }));
+    if (run !== exRun) return;
+    const el = $("#exs", m); el.innerHTML = "";
+    scatterChart(el, pairs, e.x, e.y, { lag, h: boxH(el, 300) });
+    $("#exr", m).innerHTML = best ? `${linkSentence(e.x, e.y, best, best.lag)}${rhoScale(best.rho)}<span class="hint" style="display:block;margin-top:8px">Correlation ${(+best.rho).toFixed(2)} over ${best.n} days (effective ${Math.round(best.n_eff)} after allowing for day-to-day carry-over), q ${(+best.q).toFixed(3)}. ${esc(rangeLabel())}.
+      ${e.detrend ? "Detrended, so slow seasonal drifts are taken out first." : "Not detrended: a shared season can make two metrics look linked."} ${e.control ? `Holding ${esc(nameOf(e.control))} constant.` : ""} ${e.skipTags ? "Tagged days left out." : ""} A link is not proof of a cause. The scatter shows raw values.</span>${shortNote()}` : "Not enough paired days.";
+  } catch (err) { if (run === exRun) $("#exr", m).innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+}
+function exploreSave(kind) {
+  let spec, title;
+  if (kind === "scatter") { const e = S.ex; spec = { x: e.x, y: e.y, lag: e.lag ? 1 : 0 }; title = autoTitle("scatter", spec); }
+  else { spec = S.exs[kind]; if (!spec) return; title = autoTitle(kind, spec); }
+  modal(`<h3>Save to a dashboard</h3><p class="hint">${esc(title)}</p><label class="fl" for="sd">Dashboard</label><select class="inp" id="sd">${DASHES.map((d) => `<option value="${esc(d.slug)}" ${d.slug === S.dash ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select><div class="btns"><button class="btn" id="ss">Save</button><button class="btn2" id="sc">Cancel</button></div>`, (m, close) => {
+    $("#sc", m).onclick = close;
+    $("#ss", m).onclick = async () => {
+      try {
+        const slug = $("#sd", m).value;
+        await write("save_widget", { widget: { kind, title, spec, dashboard: slug, w: kind === "note" ? 4 : 6, h: kind === "note" ? 1 : 3 } });
+        close(); refreshList(); if (CUR?.slug === slug) await loadDash(slug); toast("Saved to the dashboard");
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+// Insights (hands-off by design; replaces Discover's feed and its window
+// and timing pickers). Claude writes each insight at the time span it plays out on (table insight_cards, read through
+// dash_insights); the database redraws every chart on Saturday (insight_charts_refresh) and the Saturday review checks the
+// words against it. Two chart shapes: bars (groups, side by side or one small panel per measure) and lines (over x, one
+// line per series or one panel per series). Every chart has a legend.
+const ICOL = ["var(--series)", "var(--contrast)", "var(--ink-muted)", "var(--series2)"];
+const iNum = (v, dec, signed) => {
+  if (v == null) return "–";
+  const d = dec ?? (Math.abs(v) >= 100 ? 0 : 1), t = Math.abs(+v).toFixed(d);
+  return (+v < 0 ? "−" : signed && +v > 0 ? "+" : "") + t;
+};
+const iUnit = (u) => (u ? (u === "°F" || u === "°C" ? u : " " + u) : "");
+// Category label on up to two lines when it doesn't fit its band.
+function iCatLabel(x, y, t, room) {
+  let a = t, b = "";
+  if (t.length * 5.8 > room) {
+    if (t.includes(" ")) { const w = t.split(" "), h = Math.ceil(w.length / 2); a = w.slice(0, h).join(" "); b = w.slice(h).join(" "); }
+    else if (t.includes("–")) { const k = t.indexOf("–") + 1; a = t.slice(0, k); b = t.slice(k); }
+  }
+  return `<text class="axis" x="${x}" y="${y}" text-anchor="middle"><tspan x="${x}">${esc(a)}</tspan>${b ? `<tspan x="${x}" dy="11">${esc(b)}</tspan>` : ""}</text>`;
+}
+function iBarsSvg(W, H, c, series, colors) {
+  const cats = c.cats || [], all = series.flatMap((s) => s.values).filter((v) => v != null).map(Number);
+  if (!all.length) return `<p class="note">No data yet.</p>`;
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const crosses = c.zero || lo < 0;
+  if (c.range) [lo, hi] = c.range;
+  else if (crosses) { const p = (Math.max(hi, 0) - Math.min(lo, 0)) * 0.12 || 1; lo = Math.min(0, lo) - (lo < 0 ? p : 0); hi = Math.max(0, hi) + (hi > 0 ? p : 0); }
+  else { const sp = hi - lo || Math.abs(hi) * 0.1 || 1; lo = lo - sp * 0.8; hi = hi + sp * 0.25; }
+  const L = 40, R = 6, T = 16, B = 32, y = scale(lo, hi, H - B, T), band = (W - L - R) / cats.length, inner = band * 0.74, bw = inner / series.length;
+  const base = y(lo <= 0 && hi >= 0 ? 0 : lo);
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series.map((x) => x.name).join(", "))} by group">`;
+  s += niceTicks(lo, hi, 4).map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text class="axis" x="${L - 4}" y="${y(t) + 3}" text-anchor="end">${iNum(t, Math.abs(hi - lo) < 4 ? (c.range ? 1 : 1) : 0)}</text>`).join("");
+  if (lo < 0 && hi > 0) s += `<line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="var(--ink-muted)" stroke-width="1.2"/>`;
+  cats.forEach((cat, i) => {
+    series.forEach((se, j) => {
+      const v = se.values[i]; if (v == null) return;
+      const yv = y(+v), x0 = L + i * band + (band - inner) / 2 + j * bw, top = Math.min(yv, base), h = Math.max(1, Math.abs(base - yv));
+      const dec = se.dec ?? c.dec, lab = iNum(v, dec, crosses);
+      const tipTxt = `${cat}: ${se.name} ${lab}${iUnit(se.unit ?? c.unit)}${c.n ? ` · ${c.n[i]} ${c.nWord || "nights"}` : ""}${c.notes ? ` · ${c.notes[i]}` : ""}`;
+      s += `<rect x="${x0.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${colors[j % colors.length]}" fill-opacity="${j ? 0.55 : 0.9}"><title>${esc(tipTxt)}</title></rect>`;
+      if (bw >= 18) s += `<text class="axis" x="${(x0 + (bw - 2) / 2).toFixed(1)}" y="${(+v < 0 ? yv + 11 : yv - 3).toFixed(1)}" text-anchor="middle" style="fill:var(--ink)">${lab}</text>`;
+    });
+    s += iCatLabel(L + i * band + band / 2, H - B + 13, cat, band);
+  });
+  return s + "</svg>";
+}
+function iBars(el, c) {
+  const W = Math.max(260, el.clientWidth || 600), ph = isPhone();
+  const nLine = c.n ? `<p class="hint inn">${esc(c.nWord ? cap1(c.nWord) : "Nights")} in each group: ${c.cats.map((k, i) => `${esc(k)} ${c.n[i]}`).join(" · ")}</p>` : "";
+  if (c.split) {
+    const cols = ph ? 1 : Math.min(c.series.length, 3), pw = Math.floor((W - (cols - 1) * 16) / cols);
+    el.innerHTML = `<div class="ipan" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${c.series.map((se) => `<div><h5>${esc(se.name)}${se.unit ? ` (${esc(se.unit)})` : ""}</h5>${iBarsSvg(pw, ph ? 190 : 210, c, [se], ["var(--series)"])}</div>`).join("")}</div>`
+      + nLine + legendHtml([[LG.box("var(--series)", 0.9), "Average for the group"]]);
+  } else {
+    el.innerHTML = (c.ylabel ? `<h5 class="iyl">${esc(c.ylabel)}</h5>` : "") + iBarsSvg(W, ph ? 240 : 270, c, c.series, ICOL) + nLine
+      + legendHtml([...c.series.map((se, j) => [LG.box(ICOL[j % ICOL.length], j ? 0.55 : 0.9), se.name]), (c.zero || c.range) && [LG.line("var(--ink-muted)", 1.2), "Zero: no difference"]]);
+  }
+}
+const cap1 = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+function iLinesSvg(W, H, c, series, colors, showX) {
+  const xs = c.x || [], all = series.flatMap((s) => s.values).filter((v) => v != null).map(Number);
+  if (!all.length) return `<p class="note">No data yet.</p>`;
+  const ref = series.find((s) => s.ref != null)?.ref;
+  let lo = Math.min(...all, ref ?? Infinity), hi = Math.max(...all, ref ?? -Infinity); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
+  const L = 44, R = 8, T = 14, B = showX ? 20 : 6, x = scale(0, Math.max(1, xs.length - 1), L, W - R), y = scale(lo, hi, H - B, T);
+  const dec = series[0].dec ?? c.dec;
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series.map((v) => v.name).join(", "))} over ${esc(xs[0] || "")} to ${esc(xs[xs.length - 1] || "")}">`;
+  s += niceTicks(lo, hi, Math.max(2, Math.min(5, Math.round(H / 45)))).map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text class="axis" x="${L - 4}" y="${y(t) + 3}" text-anchor="end">${iNum(t, Math.abs(hi - lo) < 3 ? (dec ?? 1) : 0)}</text>`).join("");
+  if (ref != null) s += `<line x1="${L}" x2="${W - R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  for (const m of c.marks || []) s += `<line x1="${x(m.i)}" x2="${x(m.i)}" y1="${T - 4}" y2="${H - B}" stroke="var(--contrast)" stroke-width="1.5" opacity=".7"/>${(() => { const mx = x(m.i), end = mx + 3 + String(m.label).length * 6 > W - R; return `<text class="mkl" x="${end ? mx - 3 : mx + 3}" y="${T + 6}"${end ? ' text-anchor="end"' : ""}>${esc(m.label)}</text>`; })()}`;
+  if (showX) { const every = Math.max(1, Math.ceil(xs.length / (W / 64))); for (let i = 0; i < xs.length; i += every) s += `<text class="axis" x="${x(i)}" y="${H - 5}" text-anchor="middle">${esc(xs[i])}</text>`; }
+  series.forEach((se, j) => {
+    const col = colors[j % colors.length], pts = se.values.map((v, i) => (v == null ? null : [x(i), y(+v)]));
+    s += `<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    if (c.dots || xs.length <= 30) s += pts.map((p) => (p ? `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="${col}"/>` : "")).join("");
+  });
+  s += `<line class="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--ink-muted)" visibility="hidden"/><rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg>`;
+  return s;
+}
+function iHover(box, c, series, W) {
+  const svg = box.querySelector("svg"); if (!svg) return;
+  const hit = svg.querySelector(".hit"), cur = svg.querySelector(".cur"), n = (c.x || []).length, L = 44, R = 8;
+  hit.addEventListener("pointermove", (e) => {
+    const b = svg.getBoundingClientRect(), px = ((e.clientX - b.left) / b.width) * W, i = Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1))));
+    const xx = L + (i * (W - L - R)) / Math.max(1, n - 1); cur.setAttribute("x1", xx); cur.setAttribute("x2", xx); cur.setAttribute("visibility", "visible");
+    showTip(e, `<b>${esc(c.x[i])}</b>${series.map((se) => `<br>${esc(se.name)}: <b>${iNum(se.values[i], se.dec ?? c.dec, se.ref != null)}${esc(iUnit(se.unit ?? c.unit))}</b>`).join("")}${c.notes ? `<br><span style="opacity:.8">${esc(c.notes[i])}</span>` : ""}`);
+  });
+  hit.addEventListener("pointerleave", () => { hideTip(); cur.setAttribute("visibility", "hidden"); });
+}
+function iLines(el, c) {
+  const W = Math.max(260, el.clientWidth || 600), ph = isPhone(), hasRef = c.series.some((s) => s.ref != null), marks = (c.marks || []).length;
+  const tail = [hasRef && [LG.line("var(--ink-muted)", 1.2, "4 3"), "Zero: no difference"], marks && [LG.vline("var(--contrast)"), "Event, labeled on the chart"]];
+  if (c.split) {
+    el.innerHTML = c.series.map((se, j) => `<div class="ilp"><h5>${esc(se.name)}${se.unit ? ` (${esc(se.unit)})` : ""}</h5>${iLinesSvg(W, ph ? 130 : 140, c, [se], ["var(--series)"], j === c.series.length - 1)}</div>`).join("")
+      + legendHtml([[LG.line("var(--series)", 2), c.dots ? "Each point is one " + (c.unitWord || "week") : "One value per " + (c.unitWord || "week")], ...tail]);
+    el.querySelectorAll(".ilp").forEach((p, j) => iHover(p, c, [c.series[j]], W));
+  } else {
+    el.innerHTML = (c.ylabel ? `<h5 class="iyl">${esc(c.ylabel)}</h5>` : "") + `<div class="ilp">${iLinesSvg(W, ph ? 230 : 260, c, c.series, ICOL, true)}</div>`
+      + legendHtml([...c.series.map((se, j) => [LG.line(ICOL[j % ICOL.length], 2), se.name]), ...tail]);
+    iHover(el.querySelector(".ilp"), c, c.series, W);
+  }
+}
+const IMODE = { act: "Do this", think: "Think about it" };
+function insHtml(k, i) {
+  return `<article class="w ins" aria-labelledby="it${i}">
+    <div class="inh"><span class="imode ${k.mode}">${IMODE[k.mode]}</span><span class="ihz">${esc(k.horizon)}</span></div>
+    <h3 class="ititle" id="it${i}">${esc(k.title)}</h3>
+    <div class="ich" id="ich${i}"></div>
+    <div class="itxt"><div><h5>What I see</h5><p>${esc(k.what)}</p></div><div class="${k.mode}"><h5>${IMODE[k.mode]}</h5><p>${esc(k.action)}</p></div></div>
+    <p class="hint isure">How sure: <b>${esc(k.sure)}</b>${k.sure_why ? ` · ${esc(k.sure_why)}` : ""}</p>
+    ${k.caveat ? `<p class="hint icav"><b>Keep in mind:</b> ${esc(k.caveat)}</p>` : ""}</article>`;
+}
+function renderInsights(body) {
+  const F = S.ins;
+  if (!F) {
+    body.innerHTML = `<div class="cwrap"><div class="skel" style="height:420px"></div></div>`;
+    q("insights", {}).then((f) => { S.ins = f; if (S.sec === "explore" && S.exk === "insights") renderInsights($("#body")); })
+      .catch((e) => (body.innerHTML = `<p class="err">${esc(e.message)}</p>`));
+    return;
+  }
+  const filt = S.ifilt || "all", list = F.cards.filter((k) => filt === "all" || k.mode === filt);
+  body.innerHTML = `<div class="cwrap ifeed">
+    <div class="ph"><div class="kick">Insights · updated ${esc(ago(F.updated_at))}</div><h2 class="ctitle">What your data says about you</h2>
+      <p class="lead">I go through your whole history and write these up, each over the time span it plays out on: a night, a few weeks, or the seasons. The charts redraw every Saturday and I check the words against them. Ask me in any session to look into something.</p>
+      <div class="dfilt" role="group" aria-label="Show">${[["all", "All"], ["act", "Do this"], ["think", "Think about it"]].map(([k, t]) => `<button class="chip ${filt === k ? "on" : ""}" aria-pressed="${filt === k}" data-a="ifilt:${k}">${t} ${k === "all" ? F.cards.length : F.cards.filter((x) => x.mode === k).length}</button>`).join("")}</div></div>
+    ${list.length ? list.map((k) => insHtml(k, F.cards.indexOf(k))).join("") : `<div class="ph"><p>Nothing here yet.</p></div>`}</div>`;
+  list.forEach((k) => {
+    const i = F.cards.indexOf(k), el = $("#ich" + i, body); if (!el || !k.chart) return;
+    try { (k.chart.type === "bars" ? iBars : iLines)(el, k.chart); } catch (e) { el.innerHTML = `<p class="note">Could not draw this chart.</p>`; }
+  });
+}
+
+// ---------------------------------------------------------------- Day detail
+function openDay(day) { S.day = day; S.sec = "day"; S.exp = null; S.pop = null; save(); render(); }
+async function renderDay(body) {
+  const day = S.day || LAST_DAY;
+  if (!day) { body.innerHTML = `<div class="skel" style="height:200px"></div>`; return; }
+  S.day = day; $(".ttl") && ($(".ttl").textContent = `${dow(day)} ${fmtDay(day, true)}`);
+  body.innerHTML = `<div class="bar"><div class="chips"><button class="chip lead" data-a="day:${addDays(day, -1)}">← ${fmtDay(addDays(day, -1))}</button><input class="chip" type="date" value="${day}" max="${LAST_DAY || ""}" data-in="day" aria-label="Pick a day"><button class="chip" data-a="day:${addDays(day, 1)}" ${LAST_DAY && day >= LAST_DAY ? "disabled" : ""}>${fmtDay(addDays(day, 1))} →</button></div><span class="note">Each value against the 90 days before it, in SD (standard deviations: how unusual the day was for you). Within ±1 SD is an ordinary day (about 2 days in 3); beyond ±2 SD happens about 1 day in 20. Green means better for you, red worse. Sleep and recovery belong to the night that ended that morning.</span></div><div id="dd"><div class="skel" style="height:300px"></div></div>`;
+  try {
+    const [d, ses, runs] = await Promise.all([q("day", { day }), q("sessions", { from: day, to: day }).catch(() => []), q("runs", { from: day, to: day }).catch(() => [])]);
+    if (S.day !== day) return;
+    const plan = MARKS.filter((m) => MGROUP.plan.includes(m.kind) && m.kind !== "phase" && day >= m.from && day <= m.to).concat(MARKS.filter((m) => m.kind === "phase" && day >= m.from && day <= m.to));
+    const val = (v, u) => (v == null ? "" : `${v}${u}`);
+    const train = ses.map((x) => `<div class="it"><b>${esc(x.title || "Lifting")}</b> <span class="kick">${esc(x.start || "")} · ${x.minutes ?? "?"} min${x.location ? " · " + esc(x.location) : ""}</span>${x.main ? `<br>${esc(x.main)}` : ""}<br><span class="hint">${[x.working_sets != null ? `${x.working_sets} sets (${x.hard_sets} hard)` : "", x.session_rpe != null ? `card RPE ${x.session_rpe}` : "", x.energy_before != null ? `energy ${x.energy_before} → ${x.energy_after ?? "?"}` : "", x.food || x.fed ? esc(x.food || x.fed) : ""].filter(Boolean).join(" · ")}</span>${x.notes ? `<br><span class="hint">“${esc(x.notes)}”</span>` : ""}</div>`)
+      .concat(runs.map((r) => `<div class="it"><b>${esc(r.name || SPORT[r.sport])}</b> <span class="kick">${esc(r.start || "")} · ${esc(r.sport === "run" ? r.run_type || "run" : SPORT[r.sport] || r.sport)}</span><br>${[r.miles > 0 ? `${r.miles} mi` : "", r.minutes != null ? `${r.minutes} min` : "", r.pace ? `${pace(+r.pace)} /mi` : "", r.avg_hr ? `avg HR ${r.avg_hr} (${r.pct_max}% of max)` : "", r.te_aerobic != null ? `aerobic effect ${r.te_aerobic}` : "", r.garmin_load != null ? `load ${r.garmin_load}` : ""].filter(Boolean).join(" · ")}</div>`)).join("");
+    const trainHtml = `${plan.length ? `<div class="ph"><h3>Plan</h3><p style="margin:0">${plan.map((m) => `<b>${esc(m.label)}</b>${m.note ? ` · ${esc(m.note)}` : ""}`).join("<br>")}</p><button class="chip lead" style="margin-top:10px" data-a="cday:${esc(S.day)}">Open this day's card ›</button></div>` : ""}${train ? `<div class="ph"><h3>Training</h3><div class="trn">${train}</div></div>` : ""}`;
+    const groups = {}; for (const m of d.metrics) (groups[m.grp] ||= []).push(m);
+    const z = (m) => (m.sd > 0 && m.n >= 30 ? (m.value - m.normal) / m.sd : null);
+    const cell = (m) => {
+      const zz = z(m), good = m.higher_better == null || zz == null ? null : (zz > 0) === m.higher_better, strong = zz != null && Math.abs(zz) >= 1;
+      return `<div class="mrow"><span>${esc(m.name)}</span><span class="v">${fmt(m.metric, m.value)} <span class="kick">${esc(unitOf(m.metric))}</span></span><span class="z" style="color:${strong ? (good == null ? "var(--ink)" : good ? "var(--go)" : "var(--danger)") : "var(--ink-muted)"}" title="${m.normal != null ? `Normal ${esc(fmt(m.metric, m.normal))}` : "Not enough history"}">${zz == null ? "–" : Math.abs(zz) < 0.05 ? "0.0 SD" : `${zz > 0 ? "+" : "−"}${Math.abs(zz).toFixed(1)} SD`}</span></div>`;
+    };
+    $("#dd", body).innerHTML = `${trainHtml}${d.tags.length ? `<div class="ph"><h3>Tags</h3><div class="tagl">${d.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>` : ""}${(d.ongoing || []).length ? `<p class="ongo"><b>Ongoing</b> ${d.ongoing.map((o) => `${esc(o.tag)} <span>since ${esc(fmtDay(o.since, true))}</span>`).join(" · ")}</p>` : ""}
+      ${d.metrics.length ? `<div class="dayg">${Object.entries(groups).map(([g, ms]) => `<div class="ph" style="margin:0"><h3>${esc(g)}</h3>${ms.map(cell).join("")}</div>`).join("")}</div>` : `<div class="ph"><p>No data for this day.</p></div>`}`;
+  } catch (e) { $("#dd", body).innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+// ---------------------------------------------------------------- Training logs (Phase 5): five sortable, filterable tables with CSV download
+const todayLocal = () => new Date().toLocaleDateString("en-CA", { timeZone: "__TIMEZONE__" });
+const logRange = () => { const to = isCustom() ? S.to : todayLocal(); return { from: isCustom() ? S.from : addDays(to, -(rangeDays() - 1)), to }; };
+const SPORT = { run: "Run", bike: "Bike", row: "Rower", other: "Other" };
+const pace = (v) => (v == null ? "" : `${Math.floor(v)}:${String(Math.round((v - Math.floor(v)) * 60)).padStart(2, "0")}`);
+const num = (d) => (v) => (v == null || v === "" ? "" : (+v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const prCell = (o) => (o ? `${o.v}${o.set ? `<small>${esc(o.set)} · ${fmtDay(o.day)}</small>` : `<small>${fmtDay(o.day)}</small>`}` : "");
+const prCsv = (o) => (o ? `${o.v}${o.set ? ` (${o.set}, ${o.day})` : ` (${o.day})`}` : "");
+// All-time PR the athlete reported in the interview: a 1RM on the bar, added weight (weighted pull-up) or a rep max.
+const repVal = (o) => (o.v != null ? (o.reps > 1 ? `${o.v} x ${o.reps}` : `${o.v}`) : o.added != null ? `+${o.added}` : `${o.reps} reps`);
+const repWhen = (o) => (o.day ? fmtDay(o.day, true) : o.when || "");
+const repConf = (o) => (o.when === "guess" ? "" : o.conf === "High" ? "exact" : o.conf === "Low" ? "rough" : "recalled");
+const repCell = (o) => (o ? `${esc(repVal(o))}<small>${esc([repWhen(o), repConf(o)].filter(Boolean).join(" · "))}</small>` : "");
+const repCsv = (o) => (o ? `${repVal(o)} (${[o.day || o.when, o.conf + " confidence", o.note].filter(Boolean).join(", ")})` : "");
+// Column: [key, label, type, help]. Types: day, week, text, wrap, long, n0, n1, n2, pace, pr, rep (reported PR), pct, yes.
+const TBL = {
+  sessions: { name: "Session log", sub: "every lifting session", q: "sessions",
+    hint: "Each lifting session from Hevy with your card grades. Main lifts show the heaviest working set of each.",
+    cols: [["day", "Day", "day"], ["title", "Session", "wrap"], ["main", "Main lifts", "wrap"], ["minutes", "Min", "n0"], ["working_sets", "Sets", "n0"], ["hard_sets", "Hard sets", "n0", "Sets at RPE 8 or more"], ["tonnage_lb", "Volume (lb)", "n0", "Weight x reps, all working sets"], ["avg_rpe", "Avg RPE", "n1"], ["session_rpe", "Card RPE", "n0"], ["energy_before", "Energy before", "n0"], ["energy_after", "Energy after", "n0"], ["food", "Food before", "text"], ["hours_since_meal", "Hours since eating", "n1"], ["location", "Where", "text"], ["body_flag", "Body flag", "text"], ["week", "Week", "n0"], ["phase", "Phase", "text"], ["notes", "Notes", "long"]] },
+  runs: { name: "Run log", sub: "runs, bike and HIIT", q: "runs",
+    hint: "Every session your Garmin recorded. Run type is worked out from the name, laps and heart rate; tell Claude if one is wrong and it gets corrected.",
+    filters: { all: "All", run: "Runs", cond: "Conditioning" },
+    cols: [["day", "Day", "day"], ["start", "Start", "text"], ["name", "Name", "wrap"], ["sport", "Sport", "sport"], ["run_type", "Run type", "text"], ["miles", "Miles", "n2"], ["minutes", "Min", "n1"], ["pace", "Pace /mi", "pace"], ["gap_pace", "Grade-adj. pace", "pace", "Pace as if the route were flat"], ["avg_hr", "Avg HR", "n0"], ["max_hr", "Max HR", "n0"], ["pct_max", "% max HR", "n0"], ["z2_min", "Zone 2 min", "n1"], ["z45_min", "Zone 4-5 min", "n1"], ["trimp", "TRIMP", "n0", "Minutes weighted by how hard your heart worked"], ["te_aerobic", "Aerobic effect", "n1", "Garmin, 0-5"], ["te_anaerobic", "Anaerobic effect", "n1", "Garmin, 0-5"], ["te_label", "Garmin label", "text"], ["garmin_load", "Garmin load", "n0"], ["cadence", "Cadence", "n0", "Steps per minute"], ["m_per_beat", "m / beat", "n2", "Metres per heartbeat: higher means fitter at the same effort"], ["decoupling", "HR drift %", "n1", "How much heart rate rose against pace from the first half to the second; under 5% is good"], ["hrr60", "HR drop 60 s", "n0", "How far heart rate fell in the minute after hard efforts"], ["laps", "Laps", "n0"], ["kcal", "Active kcal", "n0"]] },
+  prs: { name: "Lift PRs", sub: "best per exercise, all time", q: "prs",
+    hint: "Best numbers for each exercise across all your Hevy history, next to the all-time PRs you gave in your interview (exact = a dated record, recalled = from memory, rough = a guess). e1RM is the estimated one-rep max from RPE 8+ sets only; Now vs PR is that e1RM as a % of your all-time PR. ★ marks a record set inside the dates above. Bodyweight exercises include your bodyweight in Hevy (the weighted pull-up PR is weight added).",
+    filters: { main: "Main lifts", all: "All exercises" },
+    cols: [["exercise", "Exercise", "wrap"], ["star", "", "text"], ["reported", "All-time PR", "rep", "The PR you gave in your interview (Nov 2026)"], ["e1rm", "Best e1RM", "pr"], ["vs_pr", "Now vs PR", "pct", "Best e1RM as a % of your all-time PR"], ["heaviest", "Heaviest set", "pr"], ["r3", "Best for 3+ reps", "pr"], ["r5", "Best for 5+ reps", "pr"], ["r8", "Best for 8+ reps", "pr"], ["sets", "Working sets", "n0"], ["last_day", "Last done", "day"], ["pattern", "Pattern", "text"]] },
+  weeks: { name: "Weekly summary", sub: "Monday to Sunday", q: "weeks",
+    hint: "One row per week: training, recovery and body. Recovery z is the week's average against your 90-day normal (0 = normal, below -1 = a rough week).",
+    cols: [["week_start", "Week of", "week"], ["week", "Plan week", "n0"], ["phase", "Phase", "text"], ["training_days", "Training days", "n0"], ["strength_days", "Lifting days", "n0"], ["runs", "Runs", "n0"], ["miles", "Miles", "n1"], ["cond_min", "Conditioning min", "n0"], ["load", "Load", "n0"], ["hard_sets", "Hard sets", "n0"], ["tonnage_lb", "Volume (lb)", "n0"], ["z45_min", "Run zone 4-5 min", "n0"], ["avg_session_rpe", "Avg card RPE", "n1"], ["avg_energy_before", "Avg energy before", "n1"], ["hrv", "HRV", "n0"], ["rhr", "Resting HR", "n1"], ["sleep_h", "Sleep (h)", "n1"], ["recovery_z", "Recovery z", "n2"], ["poor_recovery_days", "Poor recovery days", "n0"], ["avg_steps", "Steps / day", "n0"], ["avg_stress_high_min", "Stress min / day", "n0"], ["bodyweight", "Bodyweight", "n1"]] },
+  daily: { name: "Daily numbers", sub: "any metrics, one row a day", q: "daily",
+    hint: "Your daily values for the metrics you pick (up to 16). Tap Choose metrics to change the columns." },
+};
+const LOGS = {}; // cache: key -> rows
+function tblCols() {
+  const t = TBL[S.tbl];
+  if (S.tbl !== "daily") return t.cols;
+  return [["day", "Day", "day"], ...S.dcols.filter((k) => CATM[k]).map((k) => [k, nameOf(k) + (unitOf(k) && unitOf(k).toLowerCase() !== nameOf(k).toLowerCase() ? ` (${unitOf(k)})` : ""), "metric", CATM[k].description])];
+}
+function tblRows() {
+  const key = `${S.tbl}|${JSON.stringify(logRange())}|${S.tbl === "daily" ? S.dcols.join(",") : ""}`;
+  let rows = LOGS[key]; if (!rows) return null;
+  if (S.tbl === "daily") rows = rows.map((r) => ({ day: r.day, ...r.v }));
+  if (S.tbl === "prs") rows = rows.map((r) => ({ ...r, star: r.in_range ? "★" : "" }));
+  const f = S.tf[S.tbl] || Object.keys(TBL[S.tbl].filters || { all: 1 })[0];
+  if (S.tbl === "runs" && f === "run") rows = rows.filter((r) => r.sport === "run");
+  if (S.tbl === "runs" && f === "cond") rows = rows.filter((r) => r.sport !== "run");
+  if (S.tbl === "prs" && f === "main") rows = rows.filter((r) => r.main);
+  const cols = tblCols(), qq = S.tq.trim().toLowerCase();
+  if (qq) rows = rows.filter((r) => cols.some(([k, , ty]) => cellText(r[k], ty, k).toLowerCase().includes(qq)));
+  const so = S.tsort[S.tbl];
+  if (so && cols.some(([k]) => k === so.k)) {
+    const ty = cols.find(([k]) => k === so.k)[2], val = (v) => (v == null || v === "" ? null : ty === "pr" ? +v.v : ty === "rep" ? +(v.v ?? v.added ?? v.reps) : ["day", "text", "wrap", "long", "sport"].includes(ty) ? String(v) : +v);
+    rows = [...rows].sort((a, b) => { const x = val(a[so.k]), y = val(b[so.k]); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * so.dir; });
+  }
+  return rows;
+}
+function cellText(v, ty, k) {
+  if (v == null || v === "") return "";
+  if (ty === "pr") return prCsv(v);
+  if (ty === "rep") return repCsv(v);
+  if (ty === "pct") return `${v}%`;
+  if (ty === "pace") return pace(+v);
+  if (ty === "sport") return SPORT[v] || v;
+  if (ty === "metric") return fmt(k, v);
+  if (ty?.[0] === "n") return num(+ty[1])(v);
+  return String(v);
+}
+function cellHtml(r, [k, , ty]) {
+  const v = r[k];
+  if (ty === "day") return v ? `<td><button class="daybtn" data-a="day:${esc(v)}" title="Open this day">${dow(v)} ${fmtDay(v, true)}</button></td>` : "<td></td>";
+  // A plan week opens that week in Plan; weeks before the plan started have no cards, so they open the day.
+  if (ty === "week") return !v ? "<td></td>" : r.week != null ? `<td><button class="daybtn" data-a="cweek:${esc(v)}" title="Open this week in Plan">${fmtDay(v, true)} ›</button></td>` : `<td><button class="daybtn" data-a="day:${esc(v)}" title="No plan this week: open the day">${fmtDay(v, true)}</button></td>`;
+  if (ty === "pr") return `<td class="r">${prCell(v)}</td>`;
+  if (ty === "rep") return `<td class="r" title="${esc(v?.note || "")}">${repCell(v)}</td>`;
+  if (ty === "pct") return v == null ? "<td></td>" : `<td class="r${v >= 100 ? " up" : ""}">${v}%${v >= 100 ? "<small>new best</small>" : ""}</td>`;
+  if (k === "star") return `<td class="star" title="${v ? "A record set inside the dates above" : ""}">${esc(v || "")}</td>`;
+  const cls = ty === "long" ? "long" : ty === "wrap" ? "wrap" : ty?.[0] === "n" || ty === "pace" || ty === "metric" ? "r" : "";
+  return `<td class="${cls}">${esc(cellText(v, ty, k))}</td>`;
+}
+function tableHtml() {
+  const rows = tblRows(), cols = tblCols(), so = S.tsort[S.tbl];
+  if (!rows) return `<div class="skel" style="height:300px"></div>`;
+  if (!rows.length) return `<div class="ph"><p>Nothing in ${esc(rangeLabel())}${S.tq ? " that matches the search" : ""}.</p></div>`;
+  const head = cols.map(([k, l, ty, help]) => { const on = so?.k === k, num = ty?.[0] === "n" || ["pace", "pr", "rep", "pct", "metric"].includes(ty);
+    return `<th class="${on ? "on" : ""} ${num ? "r" : ""}" ${on ? `aria-sort="${so.dir > 0 ? "ascending" : "descending"}"` : ""}><button data-a="tsort:${esc(k)}" ${help ? `title="${esc(help)}"` : ""}>${esc(l)}${on ? (so.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`; }).join("");
+  return `<p class="hint" style="margin:0 0 6px">${rows.length} row${rows.length === 1 ? "" : "s"}</p><div class="tw"><table class="lt"><thead><tr>${head}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => cellHtml(r, c)).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+async function renderLogs(body) {
+  const t = TBL[S.tbl] || TBL.sessions, rg = logRange();
+  const f = S.tf[S.tbl] || Object.keys(t.filters || { all: 1 })[0];
+  body.innerHTML = `<div class="ph" style="padding:12px 16px"><p class="hint" style="margin:0">${esc(t.hint)} Showing ${S.tbl === "prs" ? "all history (★ = set in " + esc(rangeLabel()) + ")" : esc(rangeLabel())}.</p></div>
+    <div class="tbar"><input class="srch" type="search" placeholder="⌕  Filter rows" value="${esc(S.tq)}" data-in="tq" aria-label="Filter rows">
+      ${t.filters ? seg("tf", t.filters, f) : ""}${S.tbl === "daily" ? `<button class="chip" data-a="dcols">Choose metrics · ${S.dcols.length}</button>` : ""}<span class="sp"></span>
+      <button class="chip" data-a="csv" title="Download what the table shows as a CSV file">⤓ CSV</button></div><div id="tblw">${tableHtml()}</div>`;
+  const seg0 = $('[data-seg="tf"]', body); if (seg0) wireSeg(body, () => { S.tf[S.tbl] = segVal(body, "tf"); save(); $("#tblw").innerHTML = tableHtml(); });
+  const key = `${S.tbl}|${JSON.stringify(rg)}|${S.tbl === "daily" ? S.dcols.join(",") : ""}`;
+  if (LOGS[key]) return;
+  try {
+    const p = { from: rg.from, to: rg.to }; if (S.tbl === "daily") p.metrics = S.dcols;
+    LOGS[key] = await q(t.q, p);
+    if (S.sec === "logs" && TBL[S.tbl] === t) { const w = $("#tblw"); if (w) w.innerHTML = tableHtml(); }
+  } catch (e) { const w = $("#tblw"); if (w) w.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function downloadCsv() {
+  const rows = tblRows(), cols = tblCols().filter(([k]) => k !== "star"); if (!rows?.length) return toast("Nothing to download");
+  const cell = (s) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  const raw = (r, k, ty) => { const v = r[k]; if (v == null) return ""; if (ty === "pr") return prCsv(v); if (ty === "rep") return repCsv(v); if (ty === "day" || ty === "week" || ty === "pace") return ty === "pace" ? pace(+v) : v; if (ty === "sport") return SPORT[v] || v; return String(v); };
+  const lines = [cols.map(([, l]) => cell(l)).join(","), ...rows.map((r) => cols.map(([k, , ty]) => cell(raw(r, k, ty))).join(","))];
+  const rg = logRange(), a = document.createElement("a"), blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const name = `hub-${S.tbl}-${S.tbl === "prs" ? "all-time" : `${rg.from}-to-${rg.to}`}.csv`;
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare) { const file = new File([blob], name, { type: "text/csv" }); if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; } }
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function dailyPicker() {
+  const groups = {}; for (const m of CAT) (groups[m.grp] ||= []).push(m);
+  modal(`<h3>Daily numbers: choose metrics</h3><p class="hint">Pick up to 16. The table shows one column per metric.</p>
+    <div style="max-height:50vh;overflow:auto;border:1px solid var(--line);padding:4px 8px">${Object.entries(groups).map(([g, ms]) => `<div class="kick" style="margin-top:6px">${esc(g)}</div>${ms.map((m) => `<label title="${esc(m.description || "")}" style="display:flex;gap:6px;align-items:center;font-size:13px;padding:3px 0"><input type="checkbox" value="${esc(m.key)}" ${S.dcols.includes(m.key) ? "checked" : ""}>${esc(m.name)}</label>`).join("")}`).join("")}</div>
+    <p class="hint" id="dcn"></p><div class="btns"><button class="btn" id="dcok">Show</button><button class="btn2" id="dccancel">Cancel</button></div>`, (m, close) => {
+    const boxes = () => [...m.querySelectorAll("input[type=checkbox]")], count = () => { const n = boxes().filter((b) => b.checked).length; $("#dcn", m).textContent = `${n} picked${n > 16 ? ": 16 at most" : ""}`; $("#dcok", m).disabled = n < 1 || n > 16; };
+    m.addEventListener("change", count); count(); $("#dccancel", m).onclick = close;
+    $("#dcok", m).onclick = () => { S.dcols = boxes().filter((b) => b.checked).map((b) => b.value); save(); close(); render(); };
+  });
+}
+
+// ---------------------------------------------------------------- Data health
+const JOBN = { oura_morning: "Oura morning pull", oura_refresh: "Oura refresh", oura_heartrate: "Oura heart rate", garmin_morning: "Garmin 10:30am", garmin_daily: "Garmin 5pm", garmin_sweep: "Garmin 2am sweep", hevy_sync: "Hevy catch-up", hevy_webhook: "Hevy webhook", metric_refresh: "Dashboard cache", backup: "Weekly backup", access_watch: "Sign-in monitor" };
+const SRC = { oura: "Oura", garmin: "Garmin runs", hevy: "Hevy lifting", card: "Card feedback", bodyweight: "Bodyweight", synthetic: "Training load" };
+const ago = (t) => { if (!t) return "never"; const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+async function renderHealth(body) {
+  body.innerHTML = `<div class="skel" style="height:300px"></div>`;
+  try {
+    const h = await q("health");
+    const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const src = (h.sources || []).map((s) => { const lag = Math.round((Date.parse(today) - Date.parse(s.last_day)) / 864e5), daily = s.source === "oura", col = daily ? (lag <= 1 ? "var(--go)" : lag <= 3 ? "var(--caution)" : "var(--danger)") : lag <= 10 ? "var(--line-strong)" : "var(--caution)";
+      return `<tr><td><span class="dot" style="background:${col}"></span>${esc(SRC[s.source] || s.source)}</td><td class="r">${fmtDay(s.last_day, true)}</td><td class="r">${lag} day${lag === 1 ? "" : "s"}</td></tr>`; }).join("");
+    const jobs = (h.jobs || []).map((j) => { const bad = j.fails_24h > 0 && (!j.last_ok || Date.parse(j.last_fail) > Date.parse(j.last_ok));
+      return `<tr><td><span class="dot" style="background:${bad ? "var(--danger)" : j.fails_24h ? "var(--caution)" : "var(--go)"}"></span>${esc(JOBN[j.job] || j.job)}</td><td class="r">${ago(j.last_ok)}</td><td class="r">${j.fails_24h || 0}</td></tr>`; }).join("");
+    body.innerHTML = `<div class="ph"><h3>Newest data</h3><p class="hint">Oura should be a day behind at most. Garmin, Hevy and the cards only have days you trained (grey dot), so a gap there is normal.</p><table class="t"><tr><th>Source</th><th class="r">Latest day</th><th class="r">Behind</th></tr>${src}</table></div>
+      <div class="ph"><h3>Jobs (last 30 days)</h3><table class="t"><tr><th>Job</th><th class="r">Last success</th><th class="r">Failures, 24 h</th></tr>${jobs}</table></div>
+      <div class="ph"><h3>Dashboard cache</h3><p>Rebuilt ${ago(h.cache?.refreshed_at)} (${(h.cache?.rows || 0).toLocaleString()} values). It rebuilds a couple of minutes after each Oura, Garmin or Hevy sync.</p></div>`;
+  } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+// ============================================================ events
+function toast(msg, act, fn) {
+  const t = $("#toast"); t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button>${esc(act)}</button>` : ""}`; t.style.display = "flex";
+  if (act) t.querySelector("button").onclick = () => { t.style.display = "none"; fn(); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), act ? 7000 : 3500);
+}
+async function refreshList() { try { DASHES = await q("list"); } catch { return; } const c = $(".col2"); if (c && S.sec === "dash") c.innerHTML = list(); }
+function applyTheme() { const t = LS.get("theme", ""); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-a]"); if (!el) return;
+  const i = el.dataset.a.indexOf(":"), a = i < 0 ? el.dataset.a : el.dataset.a.slice(0, i), v = i < 0 ? "" : el.dataset.a.slice(i + 1);
+  if (a === "close") { if (e.target !== el && !el.classList.contains("ci")) return; S.pop = null; return render(); }
+  if (a === "sec") { S.sec = v; S.exp = null; S.pop = null; S.edit = false; save(); render(); }
+  else if (a === "dash") { S.dash = v; S.sec = "dash"; S.exp = null; S.pop = null; S.edit = false; undo.length = 0; save(); CUR = null; render(); try { await loadDash(v); } catch (er) { toast(er.message); } render(); }
+  else if (a === "grp") { S.grp[v] = !S.grp[v]; save(); render(); }
+  else if (a === "col") { S.col = !S.col; save(); render(); }
+  else if (a === "range") { S.range = v; if (v === "Custom" && !(S.from && S.to) && LAST_DAY) { S.to = LAST_DAY; S.from = addDays(LAST_DAY, -89); } save(); render(); }
+  else if (a === "cmp") { S.cmp = !S.cmp; render(); }
+  else if (a === "exp") { if (!v) S.exp = null; else { const w = CUR?.widgets.find((x) => x.id === +v); if (w) S.exp = { w }; } render(); }
+  else if (a === "edit") { S.edit = !S.edit; render(); }
+  else if (a === "noop") return;
+  else if (a === "how") { const id = +v; S.how.has(id) ? S.how.delete(id) : S.how.add(id); const w = CUR.widgets.find((x) => x.id === id), box = $(`[data-w="${id}"]`); el.classList.toggle("on", S.how.has(id)); if (w && box) renderChart($(".cb", box), w); }
+  else if (a === "mxopen") { const [x, y] = v.split(","); S.ex = { ...S.ex, x, y }; S.sec = "explore"; S.exk = "scatter"; S.exp = null; save(); render(); }
+  else if (a === "exk") { S.exk = v; S.sec = "explore"; S.pop = null; S.exp = null; save(); render(); }
+  else if (a === "undo") doUndo();
+  else if (a === "addkpi") kpiPicker();
+  else if (a === "addw") widgetPicker();
+  else if (a === "editw") { const w = CUR.widgets.find((x) => x.id === +v); if (w) w.kind === "kpi" ? kpiPicker(w) : widgetPicker(w); }
+  else if (a === "rmw") removeWidget(+v);
+  else if (a === "newdash") newDashboard();
+  else if (a === "pop") { S.pop = v; render(); }
+  else if (a === "ifilt") { S.ifilt = v; save(); renderInsights($("#body")); }
+  else if (a === "day") openDay(v);
+  else if (a === "exsave") exploreSave(v);
+  else if (a === "tbl") { S.tbl = v; S.tq = ""; S.pop = null; save(); render(); }
+  else if (a === "tsort") { const c = S.tsort[S.tbl]; S.tsort[S.tbl] = c?.k === v ? { k: v, dir: -c.dir } : { k: v, dir: ["day", "week", "text", "wrap", "long", "sport"].includes(tblCols().find(([k]) => k === v)?.[2]) ? (v === "day" || v === "week_start" || v === "last_day" ? -1 : 1) : -1 }; save(); $("#tblw").innerHTML = tableHtml(); }
+  else if (a === "csv") downloadCsv();
+  else if (a === "dcols") dailyPicker();
+  else if (a === "marks") marksPicker();
+  else if (a === "cday") { S.cday = v === todayLocal() ? null : v; S.cview = "day"; S.sec = "cards"; S.exp = null; S.pop = null; save(); render(); }
+  else if (a === "cview") { S.cview = v; S.sec = "cards"; S.pop = null; save(); render(); }
+  else if (a === "cstep") { const n = addDays(cardDay(), +v); S.cday = n === todayLocal() ? null : n; render(); }
+  else if (a === "ctoday") { S.cday = null; S.cview = "day"; render(); }
+  else if (a === "cweek") { if (!v) return; const t = todayLocal(); S.cday = v <= t && t <= addDays(v, 6) ? null : v; S.cview = "week"; S.sec = "cards"; save(); render(); }
+  else if (a === "cvar") { const d = cardDay(); S.cvar[d] = v; const f = S.fbf[d]; if (f) f.loc = v === "gym" ? (CWR[mondayOf(d)]?.cards.find((x) => x.date === d)?.alt === "Hotel" ? "hotel" : "gym") : "home"; renderCards($("#body")); }
+  else if (a === "fbc") {
+    const j = v.indexOf("="), n = v.slice(0, j), val = v.slice(j + 1), f = S.fbf[cardDay()]; if (!f) return;
+    f[n] = val;
+    el.parentNode.querySelectorAll(".chip").forEach((c) => { const on = c === el; c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); });
+    if (n === "flags") $("#flagbox").hidden = val !== "add";
+    if (n === "food") $("#foodhint").textContent = FOODHINT;
+  }
+  else if (a === "fbsave") saveFb();
+  else if (a === "rtab") rehabTab(v);
+  else if (a === "theme") { const order = ["", "light", "dark"]; LS.set("theme", order[(order.indexOf(LS.get("theme", "")) + 1) % 3]); applyTheme(); render(); }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tile[data-a]")) { e.preventDefault(); e.target.click(); }
+  if (e.key === "Escape" && S.exp && !$(".modalbg")) { S.exp = null; render(); }
+});
+document.addEventListener("input", (e) => {
+  const fk = e.target.dataset.fb; if (fk) { const f = S.fbf[cardDay()]; if (f) f[fk] = e.target.value; return; }
+  const k = e.target.dataset.in; if (!k) return;
+  if (k === "search") { S.search = e.target.value; const c = e.target.closest(".col2,.sheet"), pos = e.target.selectionStart; c.innerHTML = list(); const inp = $(".srch", c); inp.focus(); inp.setSelectionRange(pos, pos); }
+  if (k === "range") { S.range = e.target.value; if (S.range === "Custom" && !(S.from && S.to) && LAST_DAY) { S.to = LAST_DAY; S.from = addDays(LAST_DAY, -89); } save(); render(); }
+  if ((k === "from" || k === "to") && e.target.value) {
+    S[k] = e.target.value;
+    if (S.from && S.to && S.from > S.to) [S.from, S.to] = [S.to, S.from];
+    if (S.from && S.to && dayDiff(S.from, S.to) < 13) { if (k === "from") S.to = addDays(S.from, 13); else S.from = addDays(S.to, -13); toast("Custom ranges are at least 14 days"); }
+    save(); render();
+  }
+  if (k === "day" && e.target.value) openDay(e.target.value);
+  if (k === "tq") { S.tq = e.target.value; $("#tblw").innerHTML = tableHtml(); }
+  if (k === "defq") { S.defq = e.target.value; const pos = e.target.selectionStart; renderDefs($("#body")); const inp = $('[data-in="defq"]'); inp.focus(); inp.setSelectionRange(pos, pos); }
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!S.edit && isPhone()) return;
+  if (S.sec !== "dash" || S.exp) return;
+  if (e.target.closest("button:not([data-drag]),a,input,select")) return;
+  const d = e.target.closest("[data-drag]"); if (d) { e.preventDefault(); return startDrag(d, e); }
+  const r = e.target.closest("[data-rsz]"); if (r) { e.preventDefault(); return startResize(r, e); }
+});
+let rT = null, wasPhone = isPhone();
+addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (isPhone() !== wasPhone || S.sec === "dash" || S.exp) { wasPhone = isPhone(); render(); } }, 250); });
+
+// ============================================================ start
+// The open dashboard goes out with the start-up reads (one round trip instead of two).
+async function boot() {
+  const [cat, dashes, tags, last, marks, d] = await Promise.all([q("catalog"), q("list"), q("tags"), q("trend", { metric: "readiness", days: 7 }), q("marks").catch(() => []), q("load", { slug: S.dash }).catch(() => null)]);
+  CAT = cat; CATM = Object.fromEntries(cat.map((m) => [m.key, m])); DASHES = dashes; TAGS = tags; MARKS = marks;
+  LAST_DAY = last.length ? last[last.length - 1].day : null;
+  if (!DASHES.some((x) => x.slug === S.dash)) S.dash = "home";
+  if (d && d.slug === S.dash) { CUR = d; sortWidgets(); if (S.exp) { const w = CUR.widgets.find((x) => x.id === S.exp.w.id); S.exp = w ? { w } : null; } }
+  else await loadDash(S.dash);
+}
+(async function start() {
+  const qs = new URLSearchParams(location.search).get("sec");
+  if (qs && SECT.some(([k]) => k === qs)) { S.sec = qs; S.exp = null; S.pop = null; save(); }
+  if (location.search) history.replaceState(null, "", location.pathname);
+  applyTheme(); render();
+  try {
+    await boot();
+  } catch (e) {
+    $("#body").innerHTML = `<div class="ph"><h3>Couldn't load</h3><p class="err">${esc(e.message)}</p></div>`; return;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!-- @dsCard group="Inputs" height=150 subtitle="Feedback taps: session RPE, energy, yes or no" -->
+<div class="hc-stack">
+  <div class="hc-kicker">Session RPE (1-10)</div>
+  <div class="hc-row-wrap" role="group" aria-label="Session RPE">
+    <button class="hc-chip" type="button" aria-pressed="false">5</button><button class="hc-chip" type="button" aria-pressed="false">6</button><button class="hc-chip" type="button" aria-pressed="true">7</button><button class="hc-chip" type="button" aria-pressed="false">8</button><button class="hc-chip" type="button" aria-pressed="false">9</button>
+    <button class="hc-chip" type="button" aria-pressed="false">Fasted</button><button class="hc-chip" type="button" aria-pressed="false">Snack</button><button class="hc-chip" type="button" aria-pressed="false">Meal</button>
+  </div>
+</div>
+<script>document.querySelectorAll('.hc-chip').forEach(function(c){c.addEventListener('click',function(){c.parentNode.querySelectorAll('.hc-chip').forEach(function(d){d.setAttribute('aria-pressed',String(d===c))})})})</script>

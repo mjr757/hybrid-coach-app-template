@@ -1,0 +1,16 @@
+{
+  "_readme": "Copy to coach.config.json (kept out of git) and fill in. Then run: node configure.mjs. Only identifiers go here, never secrets.",
+  "app_name": "Hub",
+  "worker_name": "hybrid-coach",
+  "domain": "coach.example.com",
+  "coach_email": "coach@example.com",
+  "timezone": "America/New_York",
+  "temperature_unit": "F",
+  "bedtime_reference": "22:00",
+  "supabase_url": "https://YOUR-PROJECT-REF.supabase.co",
+  "supabase_publishable_key": "sb_publishable_...",
+  "oura_client_id": "",
+  "cloudflare_account_id": "",
+  "kv_namespace_id": "",
+  "r2_bucket": "hybrid-coach-backups"
+}

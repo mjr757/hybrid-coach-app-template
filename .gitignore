@@ -1,0 +1,13 @@
+# Your identifiers and anything rendered from them
+coach.config.json
+worker/wrangler.jsonc
+worker/build/
+# Secrets for local runs
+.dev.vars
+worker/.dev.vars
+# Local previews
+worker/.preview-weekly-email.html
+# Dependencies and tooling
+node_modules/
+.wrangler/
+.DS_Store

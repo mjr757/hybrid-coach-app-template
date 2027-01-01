@@ -1,0 +1,87 @@
+{
+  "_readme": "MADE-UP SAMPLE. Claude replaces this with the athlete's own cycle after the interview. Every card is built from this file: node workout_cards/build_cards.mjs. Loads: {key:pct} expands to a load from est (rounded down to 5 lb); s: [sets, reps, pct] prints sets x reps @ % of 1RM. Arrays are per week of the block (the last value repeats).",
+  "meta": { "cycle": 1, "start": "2030-01-07", "weeks": 4, "range": "Jan 7, 2030 - Feb 3, 2030" },
+  "est": { "bs": 275, "fs": 225, "dl": 335, "cl": 185, "sp": 125, "pp": 155, "bp": 225, "pu": 245, "bw": 180 },
+  "names": { "bs": "back squat", "fs": "front squat", "dl": "deadlift", "cl": "power clean", "sp": "strict press", "pp": "push press", "bp": "bench press", "pu": "weighted pull-up (total load)" },
+  "homeCap": 315,
+  "cycleWhy": [
+    "Sample cycle: three weeks of building strength and aerobic base, then a lighter week to let it settle.",
+    "Each weekday keeps the same job all cycle, so sessions get familiar and progress is easy to read."
+  ],
+  "phases": [
+    { "name": "Build", "weeks": [1, 2, 3], "why": "Add a little load or a set each week while every set stays shy of failure." },
+    { "name": "Deload", "weeks": [4], "why": "Same sessions, about 40% less volume, so fatigue drops and fitness shows." }
+  ],
+  "weeks": [
+    { "w": 1, "phase": "Build", "block": "A", "sets": 3, "draft": false, "theme": "Learn the sessions; main lifts at RPE 7", "why": "First week: find working weights that feel like RPE 7.", "sun": "Week 1 review: working weights and how each session felt" },
+    { "w": 2, "phase": "Build", "block": "A", "sets": 3, "draft": true, "theme": "Add load where week 1 felt easy", "why": "Same sessions, a little heavier.", "sun": "Week 2 review" },
+    { "w": 3, "phase": "Build", "block": "A", "sets": 4, "draft": true, "theme": "Accessories go to 4 sets", "why": "Peak volume of the block.", "sun": "Week 3 review" },
+    { "w": 4, "phase": "Deload", "block": "D", "sets": 2, "draft": true, "theme": "Lighter week", "why": "Fewer sets, lighter loads, same movements.", "sun": "Cycle review and next cycle draft" }
+  ],
+  "days": {
+    "mon": { "name": "Squat + press", "loc": "Either", "min": 60,
+      "warm": [["Mobility: 90/90 hip switches 6/6, ankle rocks 10/10, cat-cow x8", "4 min"], ["Goblet squat with 3 s pause x5, band pull-apart x15", "2 rounds"]],
+      "mob": [["Couch stretch 60 s/60 s, child's pose breathing 1:00", "5 min"]] },
+    "tue": { "name": "Easy run", "loc": "Outside", "min": 40, "warm": [], "mob": [["Calf and hip flexor stretch 45 s each side", "4 min"]] },
+    "wed": { "name": "Recovery", "loc": "Home", "min": 30, "static": { "purpose": "Easy movement to recover.", "why": "Low intensity moves blood without adding fatigue.",
+      "sections": [ { "t": "Zone 2", "why": "Easy aerobic work you could hold a conversation through.", "items": [ { "ex": "Zone 2 (bike or walk)", "rx": "20 min, conversational" } ] },
+                    { "t": "Mobility", "why": "Full-range movement for the hips and upper back.", "items": [ { "ex": "World's greatest stretch", "rx": "2 x 5/5" }, { "ex": "Thoracic open book", "rx": "2 x 8/8" } ] } ] } },
+    "thu": { "name": "Hinge + pull", "loc": "Either", "min": 60,
+      "warm": [["Mobility: hip airplanes 5/5, cat-cow x8", "3 min"], ["KB swing x10, band row x15", "2 rounds"]],
+      "mob": [["Hamstring floss 10/10, doorway lat stretch 45 s/45 s", "5 min"]] },
+    "fri": { "name": "Conditioning", "loc": "Either", "min": 40, "warm": [["Easy bike or jog", "5 min"]], "mob": [] },
+    "sat": { "name": "Full body", "loc": "Either", "min": 60,
+      "warm": [["Mobility: inchworm x5, lateral lunge 5/5", "3 min"]],
+      "mob": [["Pigeon 60 s/60 s, chest stretch 45 s", "4 min"]] },
+    "sun": { "name": "Rest + weekly review", "loc": "Rest", "min": 0, "static": { "purpose": "Full rest.", "why": "One full rest day a week.",
+      "sections": [ { "t": "Weekly review", "why": "Planned vs done, RPE trends and next week's draft.", "items": [ { "ex": "{sun}", "rx": "Sunday" } ] } ] } }
+  },
+  "acc": {
+    "A": {
+      "mon": [ { "ex": "A1 Rear-foot-elevated split squat, dumbbells", "rx": "{sets} x 8/8", "rpe": "7", "rest": "60 s, then A2" },
+               { "ex": "A2 Pallof press, band", "rx": "{sets} x 10/10", "rpe": "7", "rest": "1:00" } ],
+      "thu": [ { "ex": "A1 Single arm dumbbell row", "rx": "{sets} x 10/10", "rpe": "7", "rest": "60 s, then A2" },
+               { "ex": "A2 Farmer carry, dumbbells", "rx": "{sets} x 40 m", "rpe": "7", "rest": "1:30" } ],
+      "sat": [ { "ex": "A1 Dumbbell bench press", "rx": "{sets} x 10", "rpe": "7", "rest": "60 s, then A2" },
+               { "ex": "A2 Hanging knee raise", "rx": "{sets} x 10", "rest": "1:00" } ]
+    }
+  },
+  "accWhy": { "mon": "Single-leg work and anti-rotation after the main lift.", "thu": "Upper back and grip to balance pressing.", "sat": "Upper-body volume and trunk work." },
+  "blocks": {
+    "A": { "weeks": [1, 2, 3], "days": {
+      "mon": { "purpose": "Back squat and strict press for strength.", "why": ["Start at RPE 7 to find working weights.", "Add 5-10 lb where week 1 felt easy.", "Heaviest week of the block."],
+        "sections": [
+          { "t": "Strength", "why": "The main lift, fresh, at a load that leaves 3 reps in reserve.", "items": [
+            { "ex": "Back squat", "k": "bs", "s": [[3, 5, 72], [3, 5, 75], [4, 5, 77]], "rpe": "7", "rest": "3:00" },
+            { "ex": "Strict press", "k": "sp", "s": [[3, 6, 70], [3, 6, 72], [4, 6, 74]], "rpe": "7", "rest": "2:30" } ] },
+          { "t": "Accessories", "ref": "A.mon" } ] },
+      "tue": { "purpose": "Easy aerobic running.", "why": "Builds the aerobic base with little recovery cost.",
+        "sections": [ { "t": "Run", "why": "Conversational pace; walk breaks are fine.", "items": [ { "ex": "Easy run", "rx": ["25 min", "30 min", "35 min"], "note": "heart rate under about 75% of max" } ] } ] },
+      "thu": { "purpose": "Deadlift and pull-ups.", "why": "The hinge and vertical pull, the other half of the strength work.",
+        "sections": [
+          { "t": "Strength", "why": "Same rule: shy of failure, clean reps.", "items": [
+            { "ex": "Deadlift", "k": "dl", "s": [[3, 5, 70], [3, 5, 73], [3, 5, 76]], "rpe": "7", "rest": "3:00" },
+            { "ex": "Weighted pull-up", "k": "pu", "s": [[3, 5, 80], [3, 5, 82], [4, 5, 84]], "rpe": "7", "rest": "2:30" } ] },
+          { "t": "Accessories", "ref": "A.thu" } ] },
+      "fri": { "purpose": "Mixed conditioning.", "why": "Short, hard intervals for the engine.",
+        "sections": [ { "t": "Conditioning", "why": "Hard but repeatable; every round about the same pace.", "items": [
+          { "ex": "Bike intervals", "rx": ["6 x 1:00 hard", "7 x 1:00 hard", "8 x 1:00 hard"], "rest": "1:30 easy between rounds", "rpe": "8" } ] } ] },
+      "sat": { "purpose": "Front squat and bench press.", "why": "Second lower and upper session at moderate loads.",
+        "sections": [
+          { "t": "Strength", "why": "Lighter variations of the week's main patterns.", "items": [
+            { "ex": "Front squat", "k": "fs", "s": [[3, 5, 70], [3, 5, 72], [3, 5, 74]], "rpe": "7", "rest": "2:30" },
+            { "ex": "Bench press", "k": "bp", "s": [[3, 6, 72], [3, 6, 74], [4, 6, 76]], "rpe": "7", "rest": "2:30" } ] },
+          { "t": "Accessories", "ref": "A.sat" } ] }
+    } },
+    "D": { "weeks": [4], "days": {
+      "mon": { "purpose": "Deload squat and press.", "why": "Lighter, fewer sets.", "sections": [ { "t": "Strength", "why": "Easy, crisp reps.", "items": [
+        { "ex": "Back squat", "k": "bs", "s": [2, 5, 65], "rpe": "5-6", "rest": "2:30" }, { "ex": "Strict press", "k": "sp", "s": [2, 6, 62], "rpe": "5-6", "rest": "2:00" } ] }, { "t": "Accessories", "ref": "A.mon" } ] },
+      "tue": { "purpose": "Easy run.", "why": "Keep moving, nothing hard.", "sections": [ { "t": "Run", "why": "Conversational.", "items": [ { "ex": "Easy run", "rx": "25 min" } ] } ] },
+      "thu": { "purpose": "Deload hinge and pull.", "why": "Lighter, fewer sets.", "sections": [ { "t": "Strength", "why": "Easy, crisp reps.", "items": [
+        { "ex": "Deadlift", "k": "dl", "s": [2, 5, 62], "rpe": "5-6", "rest": "2:30" }, { "ex": "Weighted pull-up", "k": "pu", "s": [2, 5, 75], "rpe": "6", "rest": "2:00" } ] }, { "t": "Accessories", "ref": "A.thu" } ] },
+      "fri": { "purpose": "Easy conditioning.", "why": "Half the intervals.", "sections": [ { "t": "Conditioning", "why": "Moderate effort.", "items": [ { "ex": "Bike intervals", "rx": "4 x 1:00 moderate", "rest": "1:30 easy between rounds", "rpe": "6" } ] } ] },
+      "sat": { "purpose": "Deload full body.", "why": "Lighter, fewer sets.", "sections": [ { "t": "Strength", "why": "Easy, crisp reps.", "items": [
+        { "ex": "Front squat", "k": "fs", "s": [2, 5, 62], "rpe": "5-6", "rest": "2:00" }, { "ex": "Bench press", "k": "bp", "s": [2, 6, 64], "rpe": "5-6", "rest": "2:00" } ] }, { "t": "Accessories", "ref": "A.sat" } ] }
+    } }
+  }
+}
